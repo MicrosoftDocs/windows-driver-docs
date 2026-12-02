@@ -2,7 +2,7 @@
 title: "WinDbg Release Notes"
 description: "This article provides information on what's new in WinDbg."
 keywords: ["Release notes", "WinDbg", "Windows Debugging"]
-ms.date: 07/01/2025
+ms.date: 12/02/2026
 ms.topic: release-notes
 ai-usage: ai-assisted
 ---
@@ -13,6 +13,52 @@ ai-usage: ai-assisted
 
 This article provides information on what's new in WinDbg. Earlier versions were released as *WinDbg Preview*.
 
+
+## 1.2612.1001.0
+
+### New features
+
+* Added a Step Filters window. Create filters from its **New** toolbar button or **View > Step Filters > Create Step Filter**, and save custom filters with targets and workspaces.
+* Added inline source code and source-line numbers to the Disassembly window, with independent display options and inline-function headers. Instructions appear immediately while source files load in the background.
+* Added Ctrl+F search to graph views, including regular expressions, match highlighting, and previous/next navigation that brings matching nodes into view and expands collapsed nodes as needed.
+* Added architecture-aware CPU instruction help for Arm64 and x86/x64 targets, with separate instruction-help windows that can remain open alongside general debugger help.
+* Added Linux Arm64 kernel-dump support for 4 KiB, 16 KiB, and 64 KiB pages with 48-bit or 52-bit virtual address spaces. Some legacy address-translation commands, including `!vtop`, remain limited on non-default configurations.
+* Added support for full local DLL paths in `symsrv*` symbol paths, allowing custom symbol-server DLLs to be loaded without placing them alongside the debugger.
+
+### Debugging engine improvements
+
+* Added chunked-download support to WinHTTP and WinINet symbol-server connections to improve download performance for large PDB files.
+
+### General UI improvements
+
+* Improved Disassembly highlighting and navigation for C++ symbols, call and branch targets, and memory operands. Indirect branches navigate to the destination code, while Ctrl+Click opens the pointer location in Memory.
+* Improved large-graph rendering performance, with a loading indicator, a warning before expensive rendering, and cancellation when the graph window closes.
+* Added confirmation before session-ending requests close WinDbg, defaulting to keeping the session open.
+
+### Time Travel Debugging (TTD)
+
+* TTD remains at version 1.11.618.
+
+### Bug fixes
+
+* Fixed Disassembly refreshes unexpectedly moving the viewport or selection, ignoring the **Follow current instruction** setting, or flashing unchanged content. Explicit navigation is respected, and extended scrolling no longer makes subsequent stepping progressively slower.
+* Fixed unreadable graph nodes and edge labels in dark theme, incomplete border highlighting, and missing edges after collapsing and expanding nodes. Graphs also open with a more useful initial position and zoom level.
+* Fixed Memory window tab order and focus restoration, and corrected Command window cursor visibility after restoring auto-hidden windows.
+* Fixed crashes when restoring saved tool-window layouts or closing floating tool windows.
+* Fixed a Script Editor crash caused by WebView2 graphics-device initialization.
+* Fixed startup commands occasionally being skipped after connecting to a target, including EXDI connections.
+* Fixed canceled tool-window refreshes immediately restarting. Canceled views now offer **Retry**, and console commands take priority over background refreshes.
+* Fixed a crash when a string-interpolation expression contains an expression the debugger cannot parse.
+* Fixed Linux kernel-dump debugging on x64 systems using five-level paging and newer kernel runqueue layouts, and restored per-CPU variable access on Linux 6.15 and later.
+* Fixed Linux heap walks failing at secondary-arena boundaries and expanded compatibility with glibc versions including 2.23, 2.25, 2.42, and 2.43.
+* Fixed ELF symbol lookup choosing assembly or compiler-generated labels instead of more useful function names in call stacks and other address-based lookups.
+* Fixed missing function and source information, truncated disassembly, and broken scrolling for managed JIT-compiled code.
+* Fixed incorrect Arm64 control-flow graphs caused by treating return instructions as falling through to subsequent code.
+* Fixed missing Disassembly function labels when symbol navigation starts from a zero-relative-address symbol such as `__ImageBase`.
+* Fixed `.dumpdebug` omitting compressed-memory flags and failing to distinguish SQL compressed-memory streams.
+* Fixed a debugger-engine startup crash when combining paths with an empty base path.
+* Fixed unreliable break-ins when debugging through an EXDI GDB server.
+* Fixed runaway kernel nonpaged-pool usage in CDB and KD when redirected standard input reaches end-of-file, which could exhaust host resources and cause a system failure.
 
 ## 1.2611.4001.0
 
