@@ -1,7 +1,7 @@
 ---
 title: Troubleshoot WinDbg MCP
-description: Resolve WinDbg MCP registration, session connection, access, and prompt-injection protection issues with supported AI clients.
-ms.date: 09/24/2026
+description: Resolve WinDbg MCP registration, AI chat client launch, session connection, access, and prompt-injection protection issues.
+ms.date: 12/11/2026
 ms.topic: troubleshooting-general
 ai-usage: ai-assisted
 
@@ -10,7 +10,7 @@ ai-usage: ai-assisted
 
 # Troubleshoot WinDbg MCP setup and connection issues
 
-Use this article when Visual Studio Code with GitHub Copilot or GitHub Copilot CLI can't register the WinDbg Model Context Protocol (MCP) server, can't connect to a WinDbg MCP session, or WinDbg MCP security controls block an operation. Registering adds the WinDbg MCP server to the AI client's configuration, while connecting associates the client with a specific WinDbg session.
+Use this article when Visual Studio Code with GitHub Copilot or GitHub Copilot CLI can't register the WinDbg Model Context Protocol (MCP) server, WinDbg can't launch the configured AI chat client, the client can't connect to a WinDbg MCP session, or WinDbg MCP security controls block an operation. Registering adds the WinDbg MCP server to the AI client's configuration, while connecting associates the client with a specific WinDbg session.
 
 For setup instructions, see [Install and enable WinDbg MCP](set-up-windbg-mcp.md#install-and-enable-windbg-mcp). For authoritative security and privacy guidance, see [WinDbg MCP security and privacy considerations](windbg-mcp-overview.md#windbg-mcp-security-and-privacy-considerations).
 
@@ -23,6 +23,8 @@ For MCP server registration issues:
 1. Open WinDbg. You don't need to load or attach to a debugging target to use **Enable Server** or **Install MCP**.
 1. Open **MCP service settings**, and confirm that you selected **Enable Server**.
 1. Confirm that you selected Visual Studio Code or GitHub Copilot CLI as the client.
+
+If **Open Chat** doesn't launch the selected client, see [WinDbg can't launch the configured AI chat client](#windbg-cant-launch-the-configured-ai-chat-client).
 
 For connection or session issues:
 
@@ -88,6 +90,33 @@ Configure the supported client:
 ---
 
 After the client restarts, see [Verify the WinDbg MCP connection](set-up-windbg-mcp.md#verify-the-windbg-mcp-connection).
+
+## WinDbg can't launch the configured AI chat client
+
+Selecting **Open Chat** in WinDbg doesn't open the AI client selected in **MCP service settings**. This failure occurs before the client connects to the WinDbg MCP session.
+
+### Causes
+
+- The configured client isn't installed.
+- The client's executable or app execution alias isn't available on the `PATH` that WinDbg inherited when it started.
+- A directory in WinDbg's working directory has the same name as the client command. For example, a directory named `code` can interfere with launching Visual Studio Code.
+
+### Resolution
+
+1. Confirm that the configured client is installed and that you can open it independently of WinDbg. If it isn't installed, install it, or select an installed client in **File** > **Settings** > **MCP service settings**.
+1. Check that the client command is available on `PATH`. Open a new Command Prompt window and run the command for your client:
+
+   | Client | Command |
+   | --- | --- |
+   | Visual Studio Code | `where.exe code` |
+   | Visual Studio Code Insiders | `where.exe code-insiders` |
+   | GitHub Copilot CLI | `where.exe copilot` |
+
+   If the command doesn't find the client, check its app execution alias under `%LOCALAPPDATA%\Microsoft\WindowsApps`. In Windows **Settings**, search for **App execution aliases** and enable the client's alias if it's listed. Confirm that `%LOCALAPPDATA%\Microsoft\WindowsApps` is included in your user `PATH` environment variable. If your installation uses a command-line launcher instead of an app execution alias, use the client's installer to add its launcher directory to `PATH`.
+
+1. Check WinDbg's working directory for a conflicting directory name, such as `code` for Visual Studio Code. Rename the conflicting directory if appropriate, or start WinDbg from a different working directory that doesn't contain the conflict.
+1. After installing the client or changing `PATH` or an app execution alias, close and restart WinDbg so that it uses the updated environment.
+1. Select **Open Chat** again. After the client opens, follow [Verify the WinDbg MCP connection](set-up-windbg-mcp.md#verify-the-windbg-mcp-connection).
 
 ## GitHub Copilot can't find the intended WinDbg session
 
