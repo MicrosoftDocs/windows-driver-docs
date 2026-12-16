@@ -3,6 +3,7 @@ title: Firmware Attack Surface Reduction (FASR)
 description: Provides information about how to achieve secured-core PC compliance with Firmware Attack Surface Reduction (FASR).
 ms.date: 09/25/2024
 ms.topic: concept-article
+ai-usage: ai-assisted
 ---
 
 # Firmware Attack Surface Reduction (FASR)
@@ -27,11 +28,15 @@ FASR supports two boot paths:
 
     The figure below shows the FASR S-RTM boot flow on the certified boot path. This boot path helps prevent unexpected platform firmware code from executing. However, it does make use of some platform-specific data provided by the custom boot path. The following diagram shows FASR boot flow on certified boot path.
 
-    ![F A S R boot flow on certified boot path](images/fasr-5.png)
+    :::image type="complex" source="images/fasr-5.png" alt-text="Diagram that shows verified boot at power-on flowing through a trusted FASR certified path to the Windows 11 secure kernel.":::
+    Verified boot at power-on flows through the certified path, whose contents are known and trusted, and then into Windows 11. The Windows architecture includes virtualization-based security enforcement with three trustlets and a secure kernel alongside apps, Windows platform services, and the kernel, all above the hypervisor.
+    :::image-end:::
 
 1. **Custom boot path:** All platform firmware code can execute. Boot-critical information specific to a particular OEM/platform is converted into data on the custom boot path and used by the certified boot path to configure the system properly on that boot path. The following diagram shows the FASR boot flow on custom boot path.
 
-    ![F A S R boot flow on custom boot path](images/fasr-6.png)
+    :::image type="complex" source="images/fasr-6.png" alt-text="Diagram that shows verified boot at power-on flowing through an untrusted FASR custom path to the Windows 11 secure kernel.":::
+    Verified boot at power-on flows through the custom path, whose contents are unknown and untrusted, and then into Windows 11. The Windows architecture includes virtualization-based security enforcement with three trustlets and a secure kernel alongside apps, Windows platform services, and the kernel, all above the hypervisor.
+    :::image-end:::
 
     A FASR device enabled for Secured-core PC compliance, defaults to the certified boot path unless an event has occurred that causes the boot to switch to the custom boot path early in the firmware boot process. Examples of such events include a firmware update, the user requested a firmware UI, or the user has chosen to disable Secured-core PC meaning they'll always boot on the custom boot path until it's reenabled.
 
@@ -59,17 +64,23 @@ Now that we have examined the role of a root of trust and how Measured Boot is u
 
 A Static Root of Trust for Measurement (S-RTM) establishes trust at system reset and requires that trust be maintained throughout the entire boot process. If trust is compromised at any point in the boot process, it's irrecoverable until system reset. The following diagram illustrates how S-RTM is used on the certified boot path.
 
-![static root of trust measurement](images/fasr-srtm.png)
+:::image type="complex" source="images/fasr-srtm.png" alt-text="Diagram that shows FASR establishing a trusted firmware chain from verified hardware boot to a secured-core PC running Windows 11.":::
+Verified boot at power-on begins in hardware. The FASR certified path locks sensitive hardware and runs only known, trusted firmware before starting Windows 11. The resulting operating system environment is Secured-core PC compliant and includes virtualization-based security enforcement, apps, Windows platform services, two kernels, and the hypervisor.
+:::image-end:::
 
 In contrast, Dynamic Root of Trust for Measurement (D-RTM) only trusts a small portion of the early chipset initialization firmware code, and a hardware agent that is used to re-establish trust dynamically during the boot. The system can initially boot into untrusted firmware code but—shortly after launch—reverts to a trusted state by taking control of all CPUs and forcing them down a well-known and measured path. The following diagram provides an overview of a traditional D-RTM flow.
 
-![dynamic root of trust measurement](images/fasr-drtm.png)
+:::image type="complex" source="images/fasr-drtm.png" alt-text="Diagram that shows D-RTM establishing trust after untrusted firmware runs and before Windows 11 starts.":::
+Verified boot at power-on begins in hardware and establishes a dynamic launch environment. Firmware outside the trust boundary can run before the system locks sensitive hardware. A dynamic launch event then verifies the system security state, after which only trusted firmware runs before the Secured-core PC-compliant Windows 11 environment starts.
+:::image-end:::
 
 There's a tradeoff between S-RTM and D-RTM. S-RTM doesn't require special hardware capabilities but does require software to better account for the code that executed during the entire boot. D-RTM requires special hardware capabilities but allows software to launch into a trusted state dynamically during the lifetime of the system.
 
 Windows Secured-core PCs have used a D-RTM in Secure Launch to allow flexibility for the broad set of system manufacturers to implement unique features and experiences in the firmware while also helping ensure the system can reach a trusted and measured state that is acceptable to host a secure operating system environment. A D-RTM launch event is used to reestablish trust from an unknown environment before loading a secure kernel. The following diagram shows the D-RTM launch event to re-establish a known system environment.
 
-![D R T M launch event to re-establish a known system environment](images/fasr-3.png)
+:::image type="complex" source="images/fasr-3.png" alt-text="Diagram that shows a D-RTM launch event establishing trust between verified power-on and the Windows 11 secure kernel.":::
+The system verifies boot at power-on, but the firmware content that runs next is unknown to Windows. A D-RTM launch event re-establishes trust before control passes to Windows 11. The Windows architecture includes virtualization-based security enforcement with three trustlets and a secure kernel alongside apps, Windows platform services, and the kernel, all above the hypervisor.
+:::image-end:::
 
 In the past, S-RTM could be implemented in more devices due to its lack of dependency on special hardware capabilities to verify the security state of the system, but the operating system didn't have a reliable method to confirm it could trust the measurements reported on any given Windows device using S-RTM.
 
@@ -81,7 +92,9 @@ One way to trust S-RTM measurements is to reduce the firmware components allowed
 
 Due to the flexibility and the rich set of features offered by modern PC firmware, the code that executes prior to the operating system results in an increased attack surface. The following diagram shows an example of a traditional S-RTM boot flow.
 
-![traditional S R T M boot flow](images/fasr-4.png)
+:::image type="complex" source="images/fasr-4.png" alt-text="Diagram that shows a traditional S-RTM boot flowing from power-on through firmware unknown to Windows 11.":::
+The system powers on and runs firmware content that is unknown to Windows before control passes to Windows 11. The Windows architecture includes virtualization-based security enforcement with three trustlets and a secure kernel alongside apps, Windows platform services, and the kernel, all above the hypervisor.
+:::image-end:::
 
 The main responsibilities of firmware during boot can be greatly simplified to:
 
@@ -175,7 +188,9 @@ The PI Specification defines boot phases and which drivers are written to the bo
 
 Traditional UEFI PI-specification compliant firmware loads the SMM IPL in the DXE boot phase. FASR firmware loads the SMM IPL in the PEI boot phase. The Trusted Computing Base (TCB) for a system is the total set of protection mechanisms that protect it, including hardware, firmware, and software. By moving the SMM IPL from DXE to PEI, the entire DXE phase (which is a larger and richer environment than PEI) is removed from the TCB. The following diagram shows the SMM IPL moved earlier in UEFI boot process.
 
-![S M M I P L moved earlier in UE F I boot process](images/fasr-7.png)
+:::image type="complex" source="images/fasr-7.png" alt-text="Diagram that shows FASR launching SMM earlier in verified boot before control passes to Windows 11.":::
+Boot verification occurs at power-on. FASR launches SMM earlier in the boot process, then verifies the path before control passes to Windows 11. The Windows architecture includes virtualization-based security enforcement with three trustlets and a secure kernel alongside apps, Windows platform services, and the kernel, all above the hypervisor.
+:::image-end:::
 
 The PEI and DXE code execute at ring 0 and don't persist (with few exceptions) into the operating system. SMM code executes at a higher privilege than ring 0 (and the hypervisor) and persists into the operating system, so not allowing a DXE vulnerability to impact the establishment of SMM reduces the overall system attack surface. In addition, because SMM is launched earlier in the boot process, the lock bits set to help protect SMM can be enabled earlier in boot, further minimizing an attacker's window to compromise SMM.
 
