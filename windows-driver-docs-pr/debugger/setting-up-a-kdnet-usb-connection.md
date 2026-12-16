@@ -3,6 +3,7 @@ title: Setting up KDNET USB kernel-mode debugging (KDNET-USB)
 description: Learn how to use kdnet.exe to set up KDNET-USB kernel-mode debugging over a USB 3.0 cable.
 ms.date: 10/09/2024
 ms.topic: how-to
+ai-usage: ai-assisted
 ---
 
 # Setting up KDNET USB kernel-mode debugging (KDNET-USB)
@@ -96,10 +97,10 @@ To simplify the troubleshooting, connect the cable directly between the target a
     kdnet.exe -busparams 0.13.0 169.254.255.255 50005 -k
     ```
  
-    The use of the KDNET utility is recommended. This tool sets options that are more complicated to set using bcdedit, as well as checking and setting supporting registry values for PCI and power management.
+    The use of the KDNET utility is recommended. This tool sets options that are more complicated to set using bcdedit, as well as checking and setting supporting registry values for PCI and power management. In the following command, replace `<session-key>` with your session key, and use the same key in WinDbg.
 
     ```console
-    bcdedit /dbgsettings NET hostip:169.254.255.255 port:50001 key:1.2.3.4 busparams:0.20.0 noDhcp
+    bcdedit /dbgsettings NET hostip:169.254.255.255 port:50001 key:<session-key> busparams:0.20.0 noDhcp
     ```
 
 ### Disable power management

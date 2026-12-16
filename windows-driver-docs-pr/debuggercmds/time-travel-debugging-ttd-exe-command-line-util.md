@@ -4,6 +4,7 @@ description: "Learn when and how to use the TTD.exe command line utility to reco
 keywords: ["TTD.exe command line utility", "TTD", "Time Travel", "WinDbg", "Windows Debugging"]
 ms.date: 06/11/2026
 ms.topic: concept-article
+ai-usage: ai-assisted
 ---
 
 # Time Travel Debugging - TTD.exe command line utility
@@ -444,7 +445,7 @@ notepad.exe(x64) (PID:9960): Process exited with exit code 0 after 12984ms
 
 ### Scenario - Launch and record a Windows app with a passed parameter
 
-In this scenario, you start ping and pass the address to ping as a parameter.
+In this scenario, you start ping and pass the address to ping as a parameter. The IP address in the sample output is a documentation placeholder; actual output varies.
 
 1. In this example, you omit the `-launch` option because it's the default mode.
 
@@ -453,13 +454,13 @@ C:\TTD> TTD.exe ping.exe msn.com
 Launching 'ping.exe msn.com'
     Recording process (PID:24044) on trace file: C:\TTD\ping01.run
 
-Pinging msn.com [204.79.197.219] with 32 bytes of data:
-Reply from 204.79.197.219: bytes=32 time=22ms TTL=118
-Reply from 204.79.197.219: bytes=32 time=21ms TTL=118
-Reply from 204.79.197.219: bytes=32 time=25ms TTL=118
-Reply from 204.79.197.219: bytes=32 time=21ms TTL=118
+Pinging msn.com [192.0.2.13] with 32 bytes of data:
+Reply from 192.0.2.13: bytes=32 time=22ms TTL=118
+Reply from 192.0.2.13: bytes=32 time=21ms TTL=118
+Reply from 192.0.2.13: bytes=32 time=25ms TTL=118
+Reply from 192.0.2.13: bytes=32 time=21ms TTL=118
 
-Ping statistics for 204.79.197.219:
+Ping statistics for 192.0.2.13:
     Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
 Approximate round trip times in milli-seconds:
     Minimum = 21ms, Maximum = 25ms, Average = 22ms
@@ -501,7 +502,7 @@ In this scenario, you record a parent process and its child processes. Because s
 
 1. Specify the `-children` option and the name of the parent app to record.
 
-This example records `cmd.exe` launching `ping.exe` as a child process.
+This example records `cmd.exe` launching `ping.exe` as a child process. The IP address in the sample output is a documentation placeholder; actual output varies.
 
 ```console
 ttd.exe -out d:\traces -children cmd.exe /C ping.exe msn.com
@@ -514,13 +515,13 @@ Launching 'cmd.exe /C ping.exe msn.com'
     Recording process (PID:48200) on trace file: d:\traces\cmd01.run
     Recording process (PID:53724) on trace file: d:\traces\PING01.run
 
-Pinging msn.com [204.79.197.219] with 32 bytes of data:
-Reply from 204.79.197.219: bytes=32 time=6ms TTL=117
-Reply from 204.79.197.219: bytes=32 time=6ms TTL=117
-Reply from 204.79.197.219: bytes=32 time=7ms TTL=117
-Reply from 204.79.197.219: bytes=32 time=7ms TTL=117
+Pinging msn.com [192.0.2.13] with 32 bytes of data:
+Reply from 192.0.2.13: bytes=32 time=6ms TTL=117
+Reply from 192.0.2.13: bytes=32 time=6ms TTL=117
+Reply from 192.0.2.13: bytes=32 time=7ms TTL=117
+Reply from 192.0.2.13: bytes=32 time=7ms TTL=117
 
-Ping statistics for 204.79.197.219:
+Ping statistics for 192.0.2.13:
     Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
 Approximate round trip times in milli-seconds:
     Minimum = 6ms, Maximum = 7ms, Average = 6ms
