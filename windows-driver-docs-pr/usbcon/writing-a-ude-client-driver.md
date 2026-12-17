@@ -3,6 +3,7 @@ title: Write a UDE Client Driver
 description: This article describes the behavior of USB device emulation(UDE) class extension and tasks that a client driver must perform for an emulated host controller and devices attached to it.
 ms.date: 01/17/2024
 ms.topic: how-to
+ai-usage: ai-assisted
 ---
 
 # Write a UDE client driver
@@ -231,7 +232,7 @@ Here is the summary of the sequence in which the client driver retrieves a WDFDE
 
         return status;
     }
-    ```1.
+    ```
 
 ## Handle user-mode IOCTL requests sent to the host controller
 
