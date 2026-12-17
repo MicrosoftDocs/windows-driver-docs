@@ -97,7 +97,7 @@ To simplify the troubleshooting, connect the cable directly between the target a
     kdnet.exe -busparams 0.13.0 169.254.255.255 50005 -k
     ```
  
-    The use of the KDNET utility is recommended. This tool sets options that are more complicated to set using bcdedit, as well as checking and setting supporting registry values for PCI and power management. In the following command, replace `<session-key>` with your session key, and use the same key in WinDbg.
+    - Use the KDNET utility. This tool sets options that are more complicated to set by using bcdedit, and it checks and sets supporting registry values for PCI and power management. In the following command, replace `<session-key>` with your session key, and use the same key in WinDbg.
 
     ```console
     bcdedit /dbgsettings NET hostip:169.254.255.255 port:50001 key:<session-key> busparams:0.20.0 noDhcp
