@@ -93,7 +93,7 @@ One way to trust S-RTM measurements is to reduce the firmware components allowed
 Due to the flexibility and the rich set of features offered by modern PC firmware, the code that executes prior to the operating system results in an increased attack surface. The following diagram shows an example of a traditional S-RTM boot flow.
 
 :::image type="complex" source="images/fasr-4.png" alt-text="Diagram that shows a traditional S-RTM boot flowing from power-on through firmware unknown to Windows 11.":::
-The system powers on and runs firmware content that is unknown to Windows before control passes to Windows 11. The Windows architecture includes virtualization-based security enforcement with three trustlets and a secure kernel alongside apps, Windows platform services, and the kernel, all above the hypervisor.
+The system powers on and runs firmware content that Windows doesn't recognize before passing control to Windows 11. The Windows architecture includes virtualization-based security enforcement with three trustlets and a secure kernel alongside apps, Windows platform services, and the kernel, all above the hypervisor.
 :::image-end:::
 
 The main responsibilities of firmware during boot can be greatly simplified to:
