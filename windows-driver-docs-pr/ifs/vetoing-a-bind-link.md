@@ -3,11 +3,12 @@ title: Vetoing a Bind Link
 description: Minifilters can veto a bind link on the system boot partition starting in Windows 11, version 24H2.
 ms.date: 02/12/2024
 ms.topic: concept-article
+ai-usage: ai-assisted
 ---
 
 # Vetoing a bind link
 
-[!NOTE]
+> [!NOTE]
 > Some information relates to a prerelease product which may be substantially modified before it's commercially released. Microsoft makes no warranties, express or implied, with respect to the information provided here.
 
 Starting in Windows 11, version 24H2, [bind links](/windows/win32/bindlink/) can be used to bind a file system namespace to a local "virtual path" through the Bind Filter (*bindflt.sys*).
