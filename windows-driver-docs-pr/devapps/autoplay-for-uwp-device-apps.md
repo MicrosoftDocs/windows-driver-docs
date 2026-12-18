@@ -3,6 +3,7 @@ title: AutoPlay for UWP Device Apps
 description: This article describes how to use the Device Metadata Authoring Wizard to enable AutoPlay. It also describes how to handle AutoPlay activations in your app.
 ms.date: 06/25/2025
 ms.topic: how-to
+ai-usage: ai-assisted
 ---
 
 # AutoPlay for UWP device apps
@@ -24,24 +25,24 @@ Depending on the version of your app, you can enable AutoPlay in these ways:
 
 This example shows an AutoPlay dialog for an app named **Contoso Dashboard** that registered as the AutoPlay handler for the **Contoso Pedometer** device:
 
-![example autoplay dialog for a device.](images/autoplayfordeviceapps.png)
+:::image type="content" source="images/autoplayfordeviceapps.png" alt-text="Screenshot of the AutoPlay dialog for Contoso Pedometer. Contoso Dashboard is recommended; Health Dashboard and Take no action are other choices.":::
 
 AutoPlay supports these device types when using device metadata with your app:
 
 | Device class | AutoPlay supported in Windows 8 | AutoPlay supported in Windows 8.1 |
 |--|--|--|
-| Digital still camera | ![autoplay is supported for this device class in windows 8.](images/ap-tools.png) | ![autoplay is supported for this device class in windows 8.1](images/ap-tools.png) |
-| Digital video camcorder | ![autoplay is supported for this device class in windows 8.](images/ap-tools.png) | ![autoplay is supported for this device class in windows 8.1](images/ap-tools.png) |
-| Portable media player | ![autoplay is supported for this device class in windows 8.](images/ap-tools.png) | ![autoplay is supported for this device class in windows 8.1](images/ap-tools.png) |
-| Cell phone | ![autoplay is supported for this device class in windows 8.](images/ap-tools.png) | ![autoplay is supported for this device class in windows 8.1](images/ap-tools.png) |
-| Mobile broadband | ![autoplay is not supported for this device class in windows 8.](images/app-tools-doesnotapply.png) | ![autoplay is not supported for this device class in windows 8.1](images/app-tools-doesnotapply.png) |
-| Webcam | ![autoplay is not supported for this device class in windows 8.](images/app-tools-doesnotapply.png) | ![autoplay is not supported for this device class in windows 8.1](images/app-tools-doesnotapply.png) |
-| Human Interface Device (HID) | ![autoplay is not supported for this device class in windows 8.](images/app-tools-doesnotapply.png) | ![autoplay is supported for this device class in windows 8.1](images/ap-tools.png) |
-| Printers, scanners, fax | ![autoplay is not supported for this device class in windows 8.](images/app-tools-doesnotapply.png) | ![autoplay is not supported for this device class in windows 8.1](images/app-tools-doesnotapply.png) |
-| PC | ![autoplay is not supported for this device class in windows 8.](images/app-tools-doesnotapply.png) | ![autoplay is not supported for this device class in windows 8.1](images/app-tools-doesnotapply.png) |
-| Smart card | ![autoplay is not supported for this device class in windows 8.](images/app-tools-doesnotapply.png) | ![autoplay is supported for this device class in windows 8.1](images/ap-tools.png) |
-| General port | ![autoplay is not supported for this device class in windows 8.](images/app-tools-doesnotapply.png) | ![autoplay is supported for this device class in windows 8.1](images/ap-tools.png) |
-| Bluetooth device | ![autoplay is not supported for this device class in windows 8.](images/app-tools-doesnotapply.png) | ![autoplay is not supported for this device class in windows 8.1](images/app-tools-doesnotapply.png) |
+| Digital still camera | Yes | Yes |
+| Digital video camcorder | Yes | Yes |
+| Portable media player | Yes | Yes |
+| Cell phone | Yes | Yes |
+| Mobile broadband | No | No |
+| Webcam | No | No |
+| Human Interface Device (HID) | No | Yes |
+| Printers, scanners, fax | No | No |
+| PC | No | No |
+| Smart card | No | Yes |
+| General port | No | Yes |
+| Bluetooth device | No | No |
 
 ## Before you begin
 
@@ -55,9 +56,9 @@ AutoPlay supports these device types when using device metadata with your app:
 
 The **Device Metadata Authoring Wizard** lets you declare your UWP app to be the default AutoPlay handler for your device. You can also let other UWP apps act as AutoPlay handlers for your device. You can choose either of these options or both of these options.
 
-### To enable AutoPlay with the Device Metadata Authoring Wizard**
+### To enable AutoPlay with the Device Metadata Authoring Wizard
 
-1. Start the **Device Metadata Authoring Wizard** from *%ProgramFiles(x86)%*\\Windows Kits\\8.1\\bin\\x86, by double-clicking **DeviceMetadataWizard.exe**.
+1. Run **DeviceMetadataWizard.exe** from `%ProgramFiles(x86)%\Windows Kits\8.1\bin\x86` to start the **Device Metadata Authoring Wizard**.
 
 1. To edit your existing device metadata package, select **Edit Device Metadata**.
 
@@ -83,7 +84,7 @@ The **Device Metadata Authoring Wizard** lets you declare your UWP app to be the
 
 1. When you're done, select **Next**.
 
-1. When you see the **Finish** page, write down the **Experience ID**. You'll need it in the next procedure, when you handle the AutoPlay activation in your app.
+1. On the **Finish** page, record the **Experience ID**. You need it in the next procedure, when you handle the AutoPlay activation in your app.
 
 1. Verify your **Save information** and select **Save** to update your device metadata package.
 
@@ -97,7 +98,7 @@ To register your app as an AutoPlay handler for your device, specify the experie
 
 1. Open your app's project in Microsoft Visual Studio.
 
-1. In **Solution Explorer**, right-click the **Package.appxmanifest** file and select **View Code**. This option displays the app package manifest in the XML (Text) Editor.
+1. In **Solution Explorer**, open the shortcut menu for the **Package.appxmanifest** file, and then select **View Code**. This option shows the app package manifest in the XML (Text) Editor.
 
 1. In the `Application` element, below the `VisualElements` element, paste the following `Extensions` element into your package manifest file.
 

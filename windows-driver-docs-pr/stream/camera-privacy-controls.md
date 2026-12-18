@@ -3,6 +3,7 @@ title: Camera Privacy Shutters and Kill Switches
 description: Provides device design guidance for privacy shutters and kill switches, considerations for shutter state sensing, and how shutters are expected to interact with existing HLK requirements for indicator LEDs.
 ms.date: 12/18/2024
 ms.topic: design-pattern
+ai-usage: ai-assisted
 ---
 
 # Camera privacy shutters and kill switches
@@ -13,17 +14,23 @@ This article provides device design guidance for privacy shutters or kill switch
 
 Regardless of shutters or kill switches, HLK requires that a visible indicator LED be ON when the ISP is capturing sensor data. For RGB cameras, if the camera is active, a single visible wavelength LED (for example, white, green, blue, and so on) must be ON:
 
-![RGB cameras on](images/camera-privacy-controls-1.png)
+:::image type="complex" source="images/camera-privacy-controls-1.png" alt-text="Diagram that shows an RGB camera with the in-use indicator LED off and on.":::
+The left panel shows an inactive RGB camera and an unlit camera in-use indicator LED. The right panel shows an active RGB camera and a green camera in-use indicator LED.
+:::image-end:::
 
 For cameras with an RGB+IR sensor, this can be more complex because the IR camera requires an illuminator LED, and the illuminator LED may use a visible wavelength (850 nm) or invisible wavelength (940 nm). Additionally, apps may stream from the IR sensor by itself, the RGB sensor by itself, or both concurrently.
 
 Designs using a visible wavelength IR illuminator may choose to use the IR illuminator LED as the visible indicator LED. This means that if the IR camera is on by itself, HLK requirements are satisfied by the IR illuminator LED being lit:
 
-![IR illuminator LED lit](images/camera-privacy-controls-2.png)
+:::image type="complex" source="images/camera-privacy-controls-2.png" alt-text="Diagram of an active IR camera that uses a visible IR illuminator as its in-use indicator.":::
+The RGB camera is off, the IR camera is on, the regular camera in-use indicator LED is off, and the visible IR illuminator LED is lit.
+:::image-end:::
 
 Designs using an invisible wavelength IR illuminator must use a visible wavelength LED to indicate when the IR camera is active, to satisfy HLK requirements. We recommend sharing the camera in-use indicator LED, so that the same visible wavelength LED turns on when the IR sensor and/or RGB sensor is ON:
 
-![IR sensor and or RGB sensor is on](images/camera-privacy-controls-3.png)
+:::image type="complex" source="images/camera-privacy-controls-3.png" alt-text="Diagram of an active IR camera that uses a separate visible camera in-use indicator LED.":::
+The RGB camera is off, the IR camera is on, the green camera in-use indicator LED is lit, and the invisible IR illuminator LED appears unlit.
+:::image-end:::
 
 We recommend all designs turn the regular in-use indicator LED ON when the IR **or** RGB camera is used, regardless of if the IR illuminator LED uses a visible wavelength or not. Here's the full table of core LED requirements:
 
@@ -86,7 +93,7 @@ When customers use devices with shutters (for example, shutters with multiple IR
 
 Ensuring shutters and kill switches apply to the IR camera is of utmost importance because the IR camera can be accessed by applications and produce reasonably high-fidelity images of the scene, as shown below. Failing to occlude the IR sensor would represent a false sense of security and breach of user trust in the shutter's privacy merit.
 
-![IR image from Microsoft reference sensor](images/camera-privacy-controls-4.png)
+:::image type="content" source="images/camera-privacy-controls-4.png" alt-text="Photo of a face captured by an infrared camera.":::
 
 > [!NOTE]
 > Windows Hello Face requires both an RGB and IR camera. If the RGB camera is occluded, Windows Hello will not function correctly. Both RGB and IR streams are used to enable anti-spoofing counter measures.
@@ -101,15 +108,21 @@ Furthermore, the entire concept of a privacy shutter is to provide a layer of se
 
 Physical shutters, whether manually or electromechanically actuated, are expected to be made of an opaque material that fully blocks the sensor when closed and is visible to the naked eye:
 
-![opaque material blocks sensor when closed is visible to naked eye](images/camera-privacy-controls-5.png)
+:::image type="complex" source="images/camera-privacy-controls-5.png" alt-text="Diagram that shows an open and closed mechanical camera privacy shutter.":::
+In the open state, the plastic shutter is behind the bezel, the camera lens is exposed, and the green camera in-use indicator LED is visible. In the closed state, the opaque shutter visibly covers the lens while the indicator LED remains visible.
+:::image-end:::
 
 As described in [Shutters with multiple cameras on a panel](#shutters-with-multiple-cameras-on-a-panel), devices with separate IR and RGB camera on the same panel must have both sensors blocked concurrently when the shutter is closed. Assume a dual-sensor design like the following:
 
-![dual sensor design](images/camera-privacy-controls-6.png)
+:::image type="complex" source="images/camera-privacy-controls-6.png" alt-text="Diagram of a camera panel containing separate RGB and IR sensors and two indicator LEDs.":::
+From left to right, the panel contains the shutter control, an RGB camera sensor, an IR camera sensor, a green camera in-use indicator LED, and a red IR illuminator LED.
+:::image-end:::
 
 When the shutter is closed, it must cover the RGB sensor, it's optional to cover the IR sensor:
 
-![when shutter closed must cover both sensors](images/camera-privacy-controls-7.png)
+:::image type="complex" source="images/camera-privacy-controls-7.png" alt-text="Diagram of valid and invalid shutter coverage for separate RGB and IR camera sensors.":::
+The first valid design uses one shutter to cover both the RGB and IR sensors. The second design covers the RGB sensor but leaves the IR sensor exposed. See the following note for the exemption. The invalid design covers only the IR sensor and leaves the RGB sensor exposed.
+:::image-end:::
 
 > [!NOTE]
 > We currently support an exemption for cameras whose mechanical shutter designs do not cover the IR camera. When a physical shutter is occluding the RGB camera, it is acceptable for the ISP firmware to discard image output from the IR camera and replace it with a synthesized black image. However, if the IR sensor is used for Presence Sensing it is recommended to not cover the IR sensor and ensure the Presence sensor is functional. See the [Presence Sensing Whitepaper](https://partner.microsoft.com/dashboard/collaborate/packages/10214) on Microsoft Partner Center for details. A future HLK update will adopt this exception and only require physical shutters to physically occlude the RGB, to ensure robustness of the solution and stronger protection of customer privacy.
@@ -124,7 +137,9 @@ OEMs may choose to replace the image with a static image when the shutter is clo
 
 LED requirements must follow the requirements specified [Common LED requirements](#common-led-requirements). This means that if any camera on the panel is on, a visible wavelength camera in-use indicator LED must remain on regardless of if the shutter is open or closed. However, it's acceptable for the shutter's physical design to cover the LED when the shutter is closed. The diagrams below illustrate a scenario when the camera is actively streaming:
 
-![camera is actively streaming](images/camera-privacy-controls-8.png)
+:::image type="complex" source="images/camera-privacy-controls-8.png" alt-text="Diagram of acceptable and unacceptable camera indicator LED behavior with a closed shutter.":::
+The two valid examples keep the camera in-use indicator LED on while the camera streams: one leaves the LED visible, and the other physically covers the lit LED with the shutter. The two invalid examples switch the indicator LED off while the camera streams.
+:::image-end:::
 
 For designs featuring both an IR and RGB camera, some manufacturers may wish to turn off the IR illuminator LED if the IR camera is used while the shutter is closed. We recommend against this as it adds additional complexity for little value; the IR camera will only be active if Windows Hello is running, and Windows Hello displays a message during this time that it's trying to log you in, but the shutter is closed. See [Kill switch implementation](#kill-switch-implementation) for details.
 
@@ -163,7 +178,9 @@ To avoid risk of compatibility issues with apps that don't adhere to this advice
 
 Here's a diagram illustrating the expected behavior for a device with a camera privacy shutter:
 
-![expected behavior for device with camera privacy shutter](images/camera-privacy-controls-9.png)
+:::image type="complex" source="images/camera-privacy-controls-9.png" alt-text="Diagram that shows a timeline of camera, shutter, and indicator states for a physical privacy shutter.":::
+The timeline compares the actual shutter state with the state that cameras report, whether or not they can sense the shutter while idle. A camera that can't sense while idle reports the shutter as open until streaming resumes. A camera that can sense while idle reports shutter changes while idle but not while in D3. During streaming, both designs report shutter changes. The indicator LED is on only while the camera is streaming.
+:::image-end:::
 
 ### Camera privacy shutter behavior summary table
 
@@ -227,7 +244,9 @@ The state of the kill switch should be reported through CT_PRIVACY_CONTROL (if o
 
 See [Privacy shutter/switch notification](privacy-shutter-notification.md) for more details.
 
-![kill switch state reporting](images/camera-privacy-controls-10.png)
+:::image type="complex" source="images/camera-privacy-controls-10.png" alt-text="Diagram that shows a timeline of camera, kill switch, and indicator states.":::
+The timeline compares the reported privacy state with the actual kill switch state while the camera transitions through streaming, idle, D3, idle, and streaming. Outside D3, the reported state follows the physical switch: opened for Run and closed for Kill. While the camera is streaming, the indicator LED is on in the Run state and off in the Kill state. The indicator remains off while the camera is idle or in D3.
+:::image-end:::
 
 ### Kill switch behavior summary table
 
