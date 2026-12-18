@@ -6,14 +6,14 @@ keywords:
 - RMEM
 - reserved memory
 - firmware
-ms.date: 10/20/2026
+ms.date: 12/10/2026
 ms.topic: reference
 ai-usage: ai-assisted
 ---
 
 # Reserved-Memory Reporting (RMEM) Table
 
-The Reserved-Memory Reporting (RMEM) table is an Advanced Configuration and Power Interface (ACPI) table published by platform firmware. It describes firmware-reserved physical-memory ranges to help diagnostic applications explain why some installed memory is unavailable to the operating system. Each entry reports the reservation's size, purpose category, attributes, and optional diagnostic label. Firmware can redact a physical address while retaining size and purpose information.
+The Reserved-Memory Reporting (RMEM) table is an Advanced Configuration and Power Interface (ACPI) table published by platform firmware. It describes firmware-reserved physical-memory ranges to help diagnostic applications explain why some installed memory is unavailable to the operating system. Each entry reports the reservation's size, purpose category, attributes, and a required diagnostic label. Firmware can redact a physical address while retaining size and purpose information.
 
 Firmware developers can use the Revision 1 format and producer requirements to construct RMEM tables. Diagnostic application developers can use the retrieval and validation guidance to interpret them. Windows applications retrieve firmware-published tables through the existing [**GetSystemFirmwareTable**](/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemfirmwaretable) API; no RMEM-specific Windows change is required.
 
@@ -60,7 +60,7 @@ Length = EntryOffset + (48 * EntryCount)
 EntryOffset = 40
 ```
 
-The entry array starts at an 8-byte-aligned offset from the table base. The Project Mu RMEM publisher and its accompanying PowerShell validation example limit the table to 64 entries. Firmware should omit the table when it has no reservations to report.
+The entry array starts at an 8-byte-aligned offset from the table base. The EDK II RMEM publisher limits the table to 64 entries. Firmware should omit the table when it has no reservations to report.
 
 ## RMEM Revision 1 entry format
 
@@ -72,11 +72,11 @@ Offsets in this table are relative to the start of an entry.
 | Size | 8 | 8 | Reservation size in bytes. Must be nonzero. |
 | Category | 2 | 16 | Purpose category from the category table. |
 | Flags | 2 | 18 | Entry attributes. |
-| Label | 28 | 20 | Optional null-terminated, zero-padded ASCII diagnostic label. |
+| Label | 28 | 20 | Required nonempty, null-terminated, zero-padded printable-ASCII diagnostic label. |
 
 The actual base address and size must be aligned to 4 KiB. The last byte of the range, `Base + Size - 1`, must be representable in the platform's physical-address space without arithmetic overflow. Firmware validates the actual address before applying address redaction.
 
-The label can contain up to 27 ASCII characters followed by a null terminator. An absent label consists of 28 zero bytes. Set all bytes after the first null terminator to zero. A label is descriptive text, not a stable identifier for ownership, access control, or programmatic policy.
+The label is required and must contain 1 through 27 printable ASCII characters (`0x20` through `0x7E`), followed by a null terminator. Set all bytes after the first null terminator to zero. A label is descriptive text, not a stable identifier for ownership, access control, or programmatic policy.
 
 ## RMEM Revision 1 categories
 
@@ -91,7 +91,7 @@ The label can contain up to 27 ASCII characters followed by a null terminator. A
 | 6 | FirmwareRuntime | Runtime data, services, or crash diagnostics. |
 | 7 | Other | A reservation that doesn't fit another category. |
 
-The Project Mu RMEM reference implementation accepts categories 1 through 7. Its `RmemCategoryMax` value is an exclusive implementation bound, not a serialized category.
+The EDK II RMEM reference implementation accepts categories 1 through 7. Its `RmemCategoryMax` value is an exclusive implementation bound, not a serialized category.
 
 ## RMEM Revision 1 flags
 
@@ -113,12 +113,12 @@ When Address Hidden is set:
 
 Use one owning producer and one reporting path for each reservation. Entries must not overlap, including exact duplicates. Adjacent ranges don't overlap.
 
-The Project Mu reference implementation supports two producer paths:
+The [EDK II RMEM reference implementation](https://github.com/tianocore/edk2/tree/dffa55af688932d9072095029856431d74f6baa8/MdeModulePkg/Universal/Acpi/RmemAcpiDxe) supports two producer paths:
 
 - **Pre-DXE:** Platform or silicon code creates one `RMEM_HOB_RECORD` GUID HOB for each reservation known before DXE.
 - **DXE:** A producer locates `EDKII_RMEM_REGISTRATION_PROTOCOL` and calls `AddReservedRange()` for a reservation allocated, discovered, or finalized during DXE.
 
-Both paths provide the actual physical address, including for address-hidden reservations. The publisher copies the label during registration.
+Both paths provide the actual physical address, including for address-hidden reservations, and a label that meets the entry-format requirements. The publisher copies the label during registration.
 
 The common `RmemAcpiDxe` driver:
 
@@ -139,7 +139,7 @@ Windows desktop applications can retrieve ACPI tables through [**GetSystemFirmwa
 
 Query the required buffer size, allocate a suitable buffer, retrieve the table, and check the returned size before parsing. Handle a missing table or retrieval failure explicitly. RMEM availability depends on the currently booted firmware publishing the table.
 
-Treat retrieved bytes as untrusted input. For the Revision 1 format and Project Mu RMEM validation policy described here:
+Treat retrieved bytes as untrusted input. For the Revision 1 format and EDK II RMEM validation policy described here:
 
 1. Require at least 40 bytes before reading the RMEM header extension.
 2. Validate the `RMEM` signature, revision 1, and complete-table checksum.
@@ -147,13 +147,13 @@ Treat retrieved bytes as untrusted input. For the Revision 1 format and Project 
 4. Use checked arithmetic to calculate `EntryOffset + (48 * EntryCount)`. Require it to match both the header length and the retrieved table length.
 5. Validate category values and reject undefined flag bits.
 6. Validate nonzero size, 4-KiB alignment, and visible-address arithmetic. Require a hidden entry's serialized base to be zero.
-7. Validate label termination and the ASCII, zero-padding requirements before using labels.
+7. Validate that labels are nonempty and meet the printable-ASCII, null-termination, and zero-padding requirements before using them.
 8. Reject overlaps among entries whose actual addresses are available.
 9. Reject unsupported table revisions instead of interpreting them as Revision 1.
 
 A consumer can't independently check overlap or actual address-width limits for an entry whose address is hidden. Firmware remains responsible for these checks before redaction. Never read physical memory merely because an RMEM entry describes a range.
 
-The [Project Mu RMEM documentation](https://github.com/microsoft/mu_basecore/blob/587366f707e8a15d4b5bec9aaea759b558486705/MdeModulePkg/Universal/Acpi/RmemAcpiDxe/ReadMe.md#windows-powershell-retrieval) includes a PowerShell retrieval and diagnostic example.
+The [Project Mu RMEM documentation](https://github.com/microsoft/mu_basecore/blob/587366f707e8a15d4b5bec9aaea759b558486705/MdeModulePkg/Universal/Acpi/RmemAcpiDxe/ReadMe.md#windows-powershell-retrieval) includes a PowerShell retrieval and diagnostic example. When adapting this earlier example, apply the label requirements in this article.
 
 ## RMEM security and privacy considerations
 
@@ -165,4 +165,4 @@ Don't put secrets, product codenames, unique device information, or memory conte
 
 - [ACPI system description tables](/windows-hardware/drivers/bringup/acpi-system-description-tables)
 - [GetSystemFirmwareTable](/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemfirmwaretable)
-- [Project Mu RMEM structure definitions](https://github.com/microsoft/mu_basecore/blob/587366f707e8a15d4b5bec9aaea759b558486705/MdeModulePkg/Include/Guid/ReservedMemoryReportingTable.h)
+- [EDK II RMEM structure definitions](https://github.com/tianocore/edk2/blob/dffa55af688932d9072095029856431d74f6baa8/MdeModulePkg/Include/Guid/ReservedMemoryReportingTable.h)
