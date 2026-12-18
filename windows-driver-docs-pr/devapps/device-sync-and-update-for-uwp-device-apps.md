@@ -3,6 +3,7 @@ title: Device Sync and Update for Store Device Apps in Windows 8.1
 description: Your UWP app can use a device background task to synchronize data on your peripheral device.
 ms.date: 06/25/2025
 ms.topic: best-practice
+ai-usage: ai-assisted
 ---
 
 # Device sync and update for Store device apps in Windows 8.1
@@ -41,14 +42,14 @@ Device background tasks that use DeviceUseTrigger and DeviceServicingTrigger let
 
 | Protocol | DeviceServicingTrigger | DeviceUseTrigger | System triggers |
 |--|--|--|--|
-| USB | ![deviceservicingtrigger supports usb.](images/ap-tools.png) | ![deviceusetrigger supports usb](images/ap-tools.png) | ![system triggers do not support usb](images/app-tools-doesnotapply.png) |
-| HID | ![deviceservicingtrigger supports hid.](images/ap-tools.png) | ![deviceusetrigger supports hid](images/ap-tools.png) | ![system triggers do not support hid](images/app-tools-doesnotapply.png) |
-| Bluetooth RFCOMM | ![deviceservicingtrigger supports bluetooth rfcomm.](images/ap-tools.png) | ![deviceusetrigger supports bluetooth rfcomm](images/ap-tools.png) | ![system triggers do not support bluetooth rfcomm](images/app-tools-doesnotapply.png) |
-| Bluetooth GATT | ![deviceservicingtrigger supports bluetooth gatt.](images/ap-tools.png) | ![deviceusetrigger supports bluetooth gatt](images/ap-tools.png) | ![system triggers do not support bluetooth gatt](images/app-tools-doesnotapply.png) |
-| MTP | ![deviceservicingtrigger supports mtp.](images/ap-tools.png) | ![deviceusetrigger does not support mtp](images/app-tools-doesnotapply.png) | ![system triggers do not support mtp](images/app-tools-doesnotapply.png) |
-| Network wired | ![deviceservicingtrigger supports network wired.](images/ap-tools.png) | ![deviceusetrigger does not support network wired](images/app-tools-doesnotapply.png) | ![system triggers do not support network wired](images/app-tools-doesnotapply.png) |
-| Network Wi-Fi | ![deviceservicingtrigger supports networked wi-fi.](images/ap-tools.png) | ![deviceusetrigger does not support networked wi-fi](images/app-tools-doesnotapply.png) | ![system triggers do not support network wi-fi](images/app-tools-doesnotapply.png) |
-| IDeviceIOControl | ![deviceservicingtrigger supports ideviceiocontrol.](images/ap-tools.png) | ![deviceusetrigger does not support ideviceiocontrol](images/app-tools-doesnotapply.png) | ![system triggers do not support ideviceiocontrol](images/app-tools-doesnotapply.png) |
+| **USB** | Supported | Supported | Not supported |
+| **HID** | Supported | Supported | Not supported |
+| **Bluetooth RFCOMM** | Supported | Supported | Not supported |
+| **Bluetooth GATT** | Supported | Supported | Not supported |
+| **MTP** | Supported | Not supported | Not supported |
+| **Network wired** | Supported | Not supported | Not supported |
+| **Network Wi-Fi** | Supported | Not supported | Not supported |
+| **`IDeviceIOControl`** | Supported | Not supported | Not supported |
 
 ## Registering background tasks in the app package manifest
 
@@ -100,7 +101,7 @@ To develop your app to take advantage of the DeviceUseTrigger and DeviceServicin
 - Windows might cancel background tasks that use DeviceUseTrigger and DeviceServicingTrigger when certain policy requirements are no longer met, including a maximum amount of background time (wall clock time). It's important to consider these policy requirements when using these background tasks to interact with your peripheral device.
 
 > [!TIP]
-> To see how these background tasks work, download a sample. The [Custom USB device sample](https://github.com/Microsoft/Windows-universal-samples/tree/main/Samples/CustomUsbDeviceAccess) demonstrates a background task that performs device sync with DeviceUseTrigger.
+> To learn how these background tasks work, download a sample. The [Custom USB device sample](https://github.com/Microsoft/Windows-universal-samples/tree/main/Samples/CustomUsbDeviceAccess) demonstrates a background task that performs device sync with DeviceUseTrigger.
 
 ## User consent
 
@@ -112,11 +113,11 @@ A background task that uses DeviceUseTrigger requires a one-time user consent al
 
 In the following example, an app named Tailspin Toys is getting user permission to sync in the background.
 
-:::image type="content" source="images/devicesyncuserconsent.png" alt-text="device sync user consent message dialog.":::
+:::image type="content" source="images/devicesyncuserconsent.png" alt-text="Screenshot of a Windows consent dialog asking whether Tailspin Toys can sync in the background, with Allow and Don't Allow options.":::
 
 If users change their minds later, they can revoke permissions in Settings.
 
-:::image type="content" source="images/devicesyncapppermissions.png" alt-text="device sync permissions setting dialog.":::
+:::image type="content" source="images/devicesyncapppermissions.png" alt-text="Screenshot of Windows app permissions for Tailspin Toys, with notifications turned on and background sync turned off.":::
 
 ### Device update user consent
 
@@ -124,7 +125,7 @@ Unlike background tasks that use DeviceUseTrigger, those that use the DeviceServ
 
 Windows also provides users with information about device updates. This includes warnings to keep the device connected throughout the update and ensure that the PC is charged. Windows also shows the approximate running time of the operation if your app provides it.
 
-:::image type="content" source="images/deviceupdateuserconsent.png" alt-text="device update user consent message dialog.":::
+:::image type="content" source="images/deviceupdateuserconsent.png" alt-text="Screenshot of a Windows consent dialog for a Tailspin Toys device update, with a charging warning and Start and Cancel options.":::
 
 ## Frequency and foreground restrictions
 
@@ -140,16 +141,16 @@ This table indicates which task initiation policies apply to each background tas
 
 | Policy | DeviceServicingTrigger | DeviceUseTrigger |
 |--|--|--|
-| Your UWP app is in the foreground when triggering the background task. | ![policy applies.](images/ap-tools.png) | ![policy applies](images/ap-tools.png) |
-| Your device is attached to the system (or in range for a wireless device). | ![policy applies.](images/ap-tools.png) | ![policy applies](images/ap-tools.png) |
-| Your background task consumes 400ms of CPU time (assuming a 1GHz CPU) every minute when the screen is locked, or every 5 minutes when the screen is not locked. Failure to meet this policy can result in cancellation of your task. | ![policy applies.](images/ap-tools.png) | ![policy applies](images/ap-tools.png) |
-| Your device is accessible to the app using the device peripheral APIs (the Windows Runtime APIs for USB, HID, Bluetooth, and so on). If your app can't access the device, access to the background tasks is denied. | ![policy applies.](images/ap-tools.png) | ![policy applies](images/ap-tools.png) |
-| Background task entry point provided by the app is registered in the app package manifest. | ![policy applies.](images/ap-tools.png) | ![policy applies](images/ap-tools.png) |
-| The user has given the task permission to continue. | Every time. | First time, then controlled by app permissions. |
-| Time estimate provided by the app is less than 30 minutes. | ![policy applies.](images/ap-tools.png) | ![policy does not apply](images/app-tools-doesnotapply.png) |
-| The app is specified as the privileged app for the device. (There must be a full app ID match against the privileged app list in the device container's device metadata.) | ![policy applies.](images/ap-tools.png) | ![policy does not apply](images/app-tools-doesnotapply.png) |
-| Computer has greater than 33% battery capacity remaining or is on AC power. | ![policy applies.](images/ap-tools.png) | ![policy does not apply](images/app-tools-doesnotapply.png) |
-| Only one device background task is running per operation type. | ![policy check applies.](images/ap-tools.png) | ![policy applies](images/ap-tools.png) |
+| **Your UWP app is in the foreground when triggering the background task.** | Applies | Applies |
+| **Your device is attached to the system (or in range for a wireless device).** | Applies | Applies |
+| **Your background task consumes 400ms of CPU time (assuming a 1GHz CPU) every minute when the screen is locked, or every 5 minutes when the screen is not locked. Failure to meet this policy can result in cancellation of your task.** | Applies | Applies |
+| **Your device is accessible to the app using the device peripheral APIs (the Windows Runtime APIs for USB, HID, Bluetooth, and so on). If your app can't access the device, access to the background tasks is denied.** | Applies | Applies |
+| **Background task entry point provided by the app is registered in the app package manifest.** | Applies | Applies |
+| **The user gives the task permission to continue.** | Every time. | First time, then controlled by app permissions. |
+| **Time estimate provided by the app is less than 30 minutes.** | Applies | Doesn't apply |
+| **The app is specified as the privileged app for the device. (There must be a full app ID match against the privileged app list in the device container's device metadata.)** | Applies | Doesn't apply |
+| **Computer has greater than 33% battery capacity remaining or is on AC power.** | Applies | Doesn't apply |
+| **Only one device background task is running per operation type.** | Applies | Applies |
 
 ### Runtime policy checks
 
@@ -159,11 +160,11 @@ This table indicates which runtime policies apply to each background task trigge
 
 | Policy check | DeviceServicingTrigger | DeviceUseTrigger |
 |--|--|--|
-| Wall-clock time limit – the total amount of time your app's task can run in the background. | 30 minutes | 10 minutes |
-| Your device is attached to the system (or in range for a wireless device). | ![policy does not apply.](images/app-tools-doesnotapply.png) | ![policy check applies](images/ap-tools.png) |
-| Task is performing regular I/O to the device (1 I/O every 5 seconds). | ![policy does not apply.](images/app-tools-doesnotapply.png) | ![policy check applies](images/ap-tools.png) |
-| App has not canceled the task. | ![policy check applies.](images/ap-tools.png) | ![policy check applies](images/ap-tools.png) |
-| App hasn't exited. | ![policy check applies.](images/ap-tools.png) | ![policy check applies](images/ap-tools.png) |
+| **Wall-clock time limit – the total amount of time your app's task can run in the background.** | 30 minutes | 10 minutes |
+| **Your device is attached to the system (or in range for a wireless device).** | Doesn't apply | Applies |
+| **Task is performing regular I/O to the device (1 I/O every 5 seconds).** | Doesn't apply | Applies |
+| **App didn't cancel the task.** | Applies | Applies |
+| **App didn't exit.** | Applies | Applies |
 
 ## Best practices
 

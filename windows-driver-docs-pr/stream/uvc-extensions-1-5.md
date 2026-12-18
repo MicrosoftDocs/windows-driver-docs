@@ -3,6 +3,7 @@ title: Microsoft Extensions to USB Video Class 1.5 Specification
 description: Describes Microsoft extensions to the USB Video Class 1.5 Specification that enables new controls and the capability to carry well-defined frame-metadata in a standard format.
 ms.date: 03/29/2024
 ms.topic: concept-article
+ai-usage: ai-assisted
 ---
 
 # Microsoft extensions to USB Video Class 1.5 specification
@@ -29,9 +30,9 @@ UVC metadata only supports system allocated memory. VRAM or DX surfaces won't be
 
 ### 2.1 Description
 
-#### 2.2.1 Capability discovery through INF
+### 2.2.1 Capability discovery through INF
 
-##### 2.2.1.1 Still Image Capture – Method 2
+#### 2.2.1.1 Still Image Capture – Method 2
 
 Some existing UVC devices may not support Method 2 described in section 2.4.2.4 (Still Image Capture) of the *UVC 1.5 Class specification.pdf* that can be downloaded at the [**USB Video Class specification**](https://www.usb.org/document-library/video-class-v15-document-set) web site.
 
@@ -67,7 +68,7 @@ HKR,,RTCFlags,0x00010001,0x00000010
 HKR,,EnableDependentStillPinCapture,0x00010001,0x00000001
 ```
 
-#### 2.2.2 Extension Unit Controls
+### 2.2.2 Extension Unit Controls
 
 Microsoft's extension to the [**USB Video Class specification**](https://www.usb.org/document-library/video-class-v15-document-set) for enabling new controls is done through an extension unit identified by GUID MS_CAMERA_CONTROL_XU (referred to as Microsoft-XU).
 
@@ -115,7 +116,7 @@ The following table maps the control selectors for Microsoft-XU to their respect
 | MSXU_CONTROL_FIELDOFVIEW2_CONFIG | 0x0F | D14 |
 | MSXU_CONTROL_FIELDOFVIEW2 | 0x10 | D15 |
 
-##### 2.2.2.1 Cancelable Controls
+#### 2.2.2.1 Cancelable Controls
 
 A Cancelable control is defined here by using the Autoupdate capability.
 
@@ -125,11 +126,13 @@ For such control, a SET_CUR request can be issued to set a new value (a SET_CUR(
 
 The Control Change interrupt payload shall have the bit **bmOperationFlags:D0** set to 0 if the settings specified by SET_CUR(NORMAL) were applied (for example, convergence happened) and set to 1 if the settings weren't applied because of a SET_CUR(CANCEL) request that came after the SET_CUR(NORMAL) request (for example, convergence hasn't happened yet).
 
-##### 2.2.2.2 Focus Control
+#### 2.2.2.2 Focus Control
 
 This control allows the host software to specify the focus settings for the camera. This is a global control that affects all endpoints on all video streaming interfaces associated with the video control interface.
 
-![focus control.](images/uvc-1-15-02.png)
+:::image type="complex" source="images/uvc-1-15-02.png" alt-text="Diagram of a table that defines the Microsoft extension unit focus control payload fields, sizes, values, and bit flags.":::
+The MSXU_CONTROL_FOCUS selector requires GET_INFO, GET_LEN, GET_RES, GET_MIN, GET_MAX, GET_DEF, GET_CUR, and SET_CUR. The payload length is 12 bytes. At offset 0, the 1-byte bitmap **bmOperationFlags** uses D0 for cancellation and reserves D1 through D7 as zero. At offset 1, the 7-byte bitmap **bmControlFlags** defines D0 as auto mode, D1 as manual mode, D2 as lock mode, D8 as continuous mode, D16 as macro range, D17 as normal range, D18 as full range, D19 as infinity range, and D20 as hyperfocal range. It reserves D3 through D7, D9 through D15, and D21 through D55 as zero. Auto mode triggers a completion interrupt at convergence and continues trying to converge unless combined with lock mode. Manual mode takes its setting from **dwValue**. Lock mode locks the current or auto-converged focus state and triggers a completion interrupt. When focus is already locked, a lock request without auto mode is a no-op and triggers the interrupt immediately; a lock request with auto mode starts a new convergence and triggers a completion interrupt. Continuous mode has no single convergence point, so the camera accepts the request and immediately triggers the completion interrupt. The range flags select the requested convergence range. At offset 8, the 4-byte number **dwValue** contains the focus value.
+:::image-end:::
 
 This control shall function as a Cancelable Control (see section 2.2.2.1 for GET_INFO request requirements and functional behavior of SET_CUR request).
 
@@ -149,11 +152,13 @@ For GET_CUR/SET_CUR requests, the following restrictions apply for field **bmCon
 
 - D2 is incompatible with D16, D17, D18, D19, and D20 if D0 isn't set.
 
-##### 2.2.2.3 Exposure Control
+#### 2.2.2.3 Exposure Control
 
 This control allows the host software to specify the exposure settings for the camera. This is a global control that affects all endpoints on all video streaming interfaces associated with the video control interface.
 
-![exposure control.](images/uvc-1-15-03.png)
+:::image type="complex" source="images/uvc-1-15-03.png" alt-text="Diagram of a table that defines the Microsoft extension unit exposure control payload fields, sizes, values, and bit flags.":::
+The MSXU_CONTROL_EXPOSURE selector requires GET_INFO, GET_LEN, GET_RES, GET_MIN, GET_MAX, GET_DEF, GET_CUR, and SET_CUR. The payload length is 15 bytes. At offset 0, the 7-byte bitmap **bmControlFlags** defines D0 as auto mode, D1 as manual mode, and D2 as lock mode, and reserves D3 through D55 as zero. Auto mode triggers a completion interrupt at convergence and continues trying to converge unless combined with lock mode. Manual mode takes its exposure setting from **qwValue**. Lock mode locks the current or auto-converged exposure state and triggers a completion interrupt. When exposure is already locked, a lock request without auto mode is a no-op and triggers the interrupt immediately. A lock request with auto mode starts a new convergence and triggers a completion interrupt. At offset 7, the 8-byte number **qwValue** contains exposure time in 100-nanosecond units, with the same meaning as in the UVC 1.5 specification.
+:::image-end:::
 
 GET_INFO request shall report this control as an Asynchronous control (for example, D4 bit shall be set to 1) but not as an AutoUpdate control (for example, D3 bit shall be set to 0).
 
@@ -166,11 +171,13 @@ For GET_CUR/SET_CUR requests, the following restrictions apply for field **bmCon
 - Among D0, D1 and D2 bits, at least one bit shall be set.
 - D1 is incompatible with D0 and D2.
 
-##### 2.2.2.4 EV Compensation Control
+#### 2.2.2.4 EV Compensation Control
 
 This control allows the host software to specify the EV compensation settings for the camera. This is a global control that affects all endpoints on all video streaming interfaces associated with the video control interface.
 
-![E V compensation control.](images/uvc-1-15-04.png)
+:::image type="complex" source="images/uvc-1-15-04.png" alt-text="Diagram of a table that defines the Microsoft extension unit exposure value compensation payload fields and step-size flags.":::
+The MSXU_CONTROL_EVCOMPENSATION selector requires GET_INFO, GET_LEN, GET_RES, GET_MIN, GET_MAX, GET_DEF, GET_CUR, and SET_CUR. The payload length is 11 bytes. At offset 0, the 7-byte bitmap **bmControlFlags** defines EV compensation step sizes: D0 is 1/6, D1 is 1/4, D2 is 1/3, D3 is 1/2, and D4 is 1. D5 through D55 are reserved and set to zero. At offset 7, the 4-byte signed number **dwValue** contains the positive or negative EV value in units of the step size selected by **bmControlFlags**.
+:::image-end:::
 
 GET_INFO request shall report this control as an Asynchronous control (for example, D4 bit shall be set to 1) but not as an AutoUpdate control (for example, D3 bit shall be set to 0).
 
@@ -180,11 +187,13 @@ GET_MIN and GET_MAX requests shall report the minimum and maximum supported valu
 
 GET_DEF, GET_CUR, SET_CUR requests shall follow the definitions in section 2.2.2.1 but shall have one and only one bit set among D0, D1, D2, D3, and D4 bits for field **bmControlFlags**. Furthermore, GET_DEF request shall have **dwValue** set to 0.
 
-##### 2.2.2.5 White Balance Control
+#### 2.2.2.5 White Balance Control
 
 This control allows the host software to specify the white balance settings for the camera. This is a global control that affects all endpoints on all video streaming interfaces associated with the video control interface.
 
-![white balance control.](images/uvc-1-15-05.png)
+:::image type="complex" source="images/uvc-1-15-05.png" alt-text="Diagram of a table that defines the Microsoft extension unit white balance control payload fields, formats, and bit flags.":::
+The MSXU_CONTROL_WHITEBALANCE selector requires GET_INFO, GET_LEN, GET_RES, GET_MIN, GET_MAX, GET_DEF, GET_CUR, and SET_CUR. The payload length is 15 bytes. At offset 0, the 7-byte bitmap **bmControlFlags** defines D0 as auto mode, D1 as manual mode, and D2 as lock mode, and reserves D3 through D55 as zero. Auto mode triggers a completion interrupt at convergence and continues trying to converge unless combined with lock mode. Manual mode takes its setting from **dwValueFormat** and **dwValue**. Lock mode locks the current or auto-converged white balance state and triggers a completion interrupt. When white balance is already locked, a lock request without auto mode is a no-op and triggers the interrupt immediately; a lock request with auto mode starts a new convergence and triggers a completion interrupt. At offset 7, the 4-byte **dwValueFormat** is 1 for a temperature value and 2 for a preset; values 3 through 0xFFFFFFFF are reserved. At offset 11, the 4-byte **dwValue** is a temperature in degrees Kelvin when the format is 1. When the format is 2, the preset values are 1 for cloudy, 2 for daylight, 3 for flash, 4 for fluorescent, 5 for tungsten, and 6 for candlelight.
+:::image-end:::
 
 GET_INFO request shall report this control as an Asynchronous control (for example, D4 bit shall be set to 1) but not as an AutoUpdate control (for example, D3 bit shall be set to 0).
 
@@ -199,13 +208,15 @@ For GET_CUR/SET_CUR requests, the following restrictions apply for field **bmCon
 - Among D0, D1 and D2 bits, at least one bit shall be set.
 - D1 is incompatible with D0 and D2.
 
-##### 2.2.2.6 Face Authentication Control
+#### 2.2.2.6 Face Authentication Control
 
 This control allows the host software to specify whether the camera supports streaming modes that are used for face authentication. Support for this control implies that the camera is capable of face authentication. This control shall not be supported otherwise.
 
 This control is only applicable to cameras that can produce Infra-Red (IR) data and is only applicable to the specified streaming interfaces (which is a subset of all video streaming interfaces associated with the video control interface).
 
-![face authentication control.](images/uvc-1-15-07.png)
+:::image type="complex" source="images/uvc-1-15-07.png" alt-text="Diagram of a table that defines the Microsoft extension unit face authentication control payload and interface entries.":::
+The MSXU_CONTROL_FACE_AUTHENTICATION selector requires GET_INFO, GET_LEN, GET_RES, GET_MIN, GET_MAX, GET_DEF, GET_CUR, and SET_CUR. Its payload length is vendor-specific. At offset 0, the 1-byte number **bNumEntries** gives the number of entries, n. Each entry contains a 1-byte, zero-based **bInterfaceNumber** followed by the 7-byte bitmap **bmControlFlags**. For the first entry, these fields begin at offsets 1 and 2. D0 means authentication is disabled. D1 means authentication uses alternating frame illumination, with illumination alternating on and off for each frame and frame metadata reporting the state through `MetadataId_FrameIllumination`. D2 means authentication uses background subtraction: The camera subtracts ambient light before producing the video frame. D3 through D55 are reserved and set to zero. Later entries repeat the same fields. Entry n begins at offset 8 times (n minus 1) plus 1, and its flags begin one byte later.
+:::image-end:::
 
 GET_RES and GET_MIN requests shall report field **bNumEntries** set to 0 and hence have no additional fields.
 
@@ -219,25 +230,35 @@ Let us assume that a camera has four video streaming interfaces with numbers 0x0
 
 The output for GET_MAX request shall be the following:
 
-![face authentication GET_MAX.](images/uvc-face_auth_get_max.png)
+:::image type="complex" source="images/uvc-face_auth_get_max.png" alt-text="Diagram of a table that shows a face authentication GET_MAX response for video streaming interfaces 0x03 and 0x0b.":::
+The GET_MAX response has **bNumEntries** set to 0x02 at offset 0. Entry 1 has **bInterfaceNumber(1)** set to 0x03 at offset 1 and **bmControlFlags(1)** set to 0x03, meaning D0 and D1, at offset 2. Entry 2 has **bInterfaceNumber(2)** set to 0x0b at offset 9 and **bmControlFlags(2)** set to 0x02, meaning D1 only, at offset 10.
+:::image-end:::
 
 The output for GET_DEF request shall be the following:
 
-![face authentication GET_DEF.](images/uvc-face_auth_get_def.png)
+:::image type="complex" source="images/uvc-face_auth_get_def.png" alt-text="Diagram of a table that shows a face authentication GET_DEF response for video streaming interfaces 0x03 and 0x0b.":::
+The GET_DEF response has **bNumEntries** set to 0x02 at offset 0. Entry 1 has **bInterfaceNumber(1)** set to 0x03 at offset 1 and **bmControlFlags(1)** set to 0x01, meaning D0 is the default, at offset 2. Entry 2 has **bInterfaceNumber(2)** set to 0x0b at offset 9 and **bmControlFlags(2)** set to 0x02, meaning D1 is the default, at offset 10.
+:::image-end:::
 
 A SET_CUR request to change the setting on streaming interface 0x03 to D1 would be as follows:
 
-![face authentication SET_CUR.](images/uvc-face_auth_set_cur.png)
+:::image type="complex" source="images/uvc-face_auth_set_cur.png" alt-text="Diagram of a table that shows a face authentication SET_CUR request that enables D1 on streaming interface 0x03.":::
+The SET_CUR request has **bNumEntries** set to 0x01 at offset 0. Its only entry has **bInterfaceNumber(1)** set to 0x03 at offset 1 and **bmControlFlags(1)** set to 0x02, meaning D1, at offset 2.
+:::image-end:::
 
 The output for a GET_CUR request after the above SET_CUR request shall be as follows:
 
-![face authentication GET_CUR.](images/uvc-face_auth_get_cur.png)
+:::image type="complex" source="images/uvc-face_auth_get_cur.png" alt-text="Diagram of a table that shows the face authentication GET_CUR response after enabling D1 on streaming interface 0x03.":::
+The GET_CUR response has **bNumEntries** set to 0x02 at offset 0. Entry 1 has **bInterfaceNumber(1)** set to 0x03 at offset 1 and **bmControlFlags(1)** set to 0x02 at offset 2. Entry 2 has **bInterfaceNumber(2)** set to 0x0b at offset 9 and **bmControlFlags(2)** set to 0x02 at offset 10. Both interfaces therefore use D1.
+:::image-end:::
 
-##### 2.2.2.7 Camera Extrinsics Control
+#### 2.2.2.7 Camera Extrinsics Control
 
 This control allows the host software to obtain the camera extrinsics data for endpoints on video streaming interfaces associated with the video control interface. The data thus obtained for each endpoint shows up as attribute MFStreamExtension_CameraExtrinsics on the attribute store for the corresponding stream (obtained using IMFDeviceTransform::GetOutputStreamAttributes call).
 
-![camera extrinsics control.](images/uvc-1-15-08.png)
+:::image type="complex" source="images/uvc-1-15-08.png" alt-text="Diagram of a table that defines the Microsoft extension unit camera extrinsics control payload and interface entries.":::
+The `MSXU_CONTROL_CAMERA_EXTRINSICS` selector requires `GET_INFO`, `GET_LEN`, `GET_RES`, `GET_MIN`, `GET_MAX`, `GET_DEF`, and `GET_CUR`. Its payload length is vendor-specific. At offset 0, the 1-byte number `bNumEntries` gives the number of entries, n. Each entry contains a 1-byte, zero-based `bInterfaceNumber`, a 1-byte `bCaptureType`, a 2-byte `wSize`, and a `bData` byte array of p(n) bytes. Capture type 0 represents video and Method 1 still-image data, capture type 1 represents Method 2 or Method 3 still-image data, and values 2 through 255 are reserved. `wSize` gives the size of `bData`. The data array aligns to an `MFCameraExtrinsics` structure followed by zero or more `MFCameraExtrinsic_CalibratedTransform` structures. For the first entry, the fields begin at offsets 1, 2, 3, and 5. For entry n, `bInterfaceNumber` begins at offset x, followed by `bCaptureType` at x plus 1, `wSize` at x plus 2, and `bData` at x plus 4.
+:::image-end:::
 
 GET_RES, GET_MIN, GET_MAX, GET_CUR requests shall report field **bNumEntries** set to 0 and hence have no additional fields.
 
@@ -249,13 +270,17 @@ Let's assume that a camera has three video streaming interfaces with numbers 0x0
 
 In this example, the output for GET_DEF request shall be the following:
 
-![camera extrinsics GET_DEF.](images/camera-extrinsics-get-def.png)
+:::image type="complex" source="images/camera-extrinsics-get-def.png" alt-text="Diagram of a table that shows a camera extrinsics GET_DEF response with three entries for interfaces 0x05 and 0x08.":::
+The response has `bNumEntries` set to 0x03 at offset 0. Entry 1 uses interface 0x05, capture type 0x00, size 92, and a 92-byte data blob at offsets 1, 2, 3, and 5. Its size assumes `TransformCount` equals 2. Entry 2 uses interface 0x05, capture type 0x01, size 48, and a 48-byte data blob at offsets 97, 98, 99, and 101. Its size assumes `TransformCount` equals 1. Entry 3 uses interface 0x08, capture type 0x00, size 48, and a 48-byte data blob at offsets 149, 150, 151, and 153. Its size assumes `TransformCount` equals 1.
+:::image-end:::
 
-##### 2.2.2.8 Camera Intrinsics Control
+#### 2.2.2.8 Camera Intrinsics Control
 
 This control allows the host software to obtain the camera intrinsics data for endpoints on video streaming interfaces associated with the video control interface. The data thus obtained for each endpoint shows up as attribute MFStreamExtension_PinholeCameraIntrinsics on the attribute store for the corresponding stream (obtained using IMFDeviceTransform::GetOutputStreamAttributes call).
 
-![camera intrinsics control.](images/uvc-1-15-09.png)
+:::image type="complex" source="images/uvc-1-15-09.png" alt-text="Diagram of a table that defines the Microsoft extension unit camera intrinsics control payload and interface entries.":::
+The `MSXU_CONTROL_CAMERA_INTRINSICS` selector requires `GET_INFO`, `GET_LEN`, `GET_RES`, `GET_MIN`, `GET_MAX`, `GET_DEF`, and `GET_CUR`. Its payload length is vendor-specific. At offset 0, the 1-byte number `bNumEntries` gives the number of entries, n. Each entry contains a 1-byte, zero-based `bInterfaceNumber`, a 1-byte `bCaptureType`, a 2-byte `wSize`, and a `bData` byte array of p(n) bytes. Capture type 0 represents video and Method 1 still-image data, capture type 1 represents Method 2 or Method 3 still-image data, and values 2 through 255 are reserved. `wSize` gives the size of `bData`. The data array aligns to an `MFPinholeCameraIntrinsics` structure followed by zero or more `MFPinholeCameraIntrinsic_IntrinsicModel` structures. For the first entry, the fields begin at offsets 1, 2, 3, and 5. For entry n, `bInterfaceNumber` begins at offset x, followed by `bCaptureType` at x plus 1, `wSize` at x plus 2, and `bData` at x plus 4.
+:::image-end:::
 
 GET_RES, GET_MIN, GET_MAX, GET_CUR requests shall report field **bNumEntries** set to 0 and hence have no additional fields.
 
@@ -267,15 +292,19 @@ Let's assume that a camera has three video streaming interfaces with numbers 0x0
 
 In this example, the output for GET_DEF request shall be the following:
 
-![camera intrinsics GET_DEF.](images/camera-intrinsics-get-def.png)
+:::image type="complex" source="images/camera-intrinsics-get-def.png" alt-text="Diagram of a table that shows a camera intrinsics GET_DEF response with three entries for interfaces 0x05 and 0x08.":::
+The response has `bNumEntries` set to 0x03 at offset 0. Entry 1 uses interface 0x05, capture type 0x00, size 92, and a 92-byte data blob at offsets 1, 2, 3, and 5. Its size assumes `IntrinsicModelCount` equals 2. Entry 2 uses interface 0x05, capture type 0x01, size 48, and a 48-byte data blob at offsets 97, 98, 99, and 101. Its size assumes `IntrinsicModelCount` equals 1. Entry 3 uses interface 0x08, capture type 0x00, size 48, and a 48-byte data blob at offsets 149, 150, 151, and 153. Its size assumes `IntrinsicModelCount` equals 1.
+:::image-end:::
 
-##### 2.2.2.9 Metadata Control
+#### 2.2.2.9 Metadata Control
 
 This control allows the host software to query and control metadata produced by the camera. This is a global control that affects all endpoints on all video streaming interfaces associated with the video control interface.
 
 This control gets mapped to [**KSPROPERTY_CAMERACONTROL_EXTENDED_METADATA**](ksproperty-cameracontrol-extended-metadata.md) by the camera driver.
 
-![metadata control.](images/uvc-1-15-metadata-control.png)
+:::image type="complex" source="images/uvc-1-15-metadata-control.png" alt-text="Diagram of a table that defines the Microsoft extension unit metadata control payload, required requests, and optional request.":::
+The `MSXU_CONTROL_METADATA` selector requires `GET_INFO`, `GET_LEN`, `GET_RES`, `GET_MIN`, `GET_MAX`, `GET_DEF`, and `GET_CUR`. The `SET_CUR` request is optional. The payload length is 4 bytes. At offset 0, the 4-byte number `dwValue` specifies the metadata size for each frame in kilobytes.
+:::image-end:::
 
 If SET_CUR request is supported by the firmware, the following applies:
 
@@ -297,13 +326,15 @@ If SET_CUR request isn't supported by the firmware, the following applies:
 
 The metadata produced shall conform to the Microsoft standard-format metadata described in section 2.2.3.
 
-##### 2.2.2.10 IR Torch Control
+#### 2.2.2.10 IR Torch Control
 
 This control provides a flexible means for the IR LED hardware to report the extent to which it can be controlled and provides the ability to control it.  This is a global control that affects all endpoints on all video streaming interfaces associated with the video control interface by adjusting the power to an IR lamp connected to the camera.
 
 This control gets mapped to [**KSPROPERTY_CAMERACONTROL_EXTENDED_IRTORCHMODE**](ksproperty-cameracontrol-extended-irtorchmode.md) by the camera driver.
 
-![I R torch control.](images/uvc-1-15-irtorch-control.png)
+:::image type="complex" source="images/uvc-1-15-irtorch-control.png" alt-text="Diagram of a table that defines the Microsoft extension unit infrared torch control payload fields, modes, and power value.":::
+The MSXU_CONTROL_IR_TORCH selector requires GET_INFO, GET_LEN, GET_RES, GET_MIN, GET_MAX, GET_DEF, GET_CUR, and SET_CUR requests, with no optional requests. The payload length is 8 bytes. At offset 0, the 4-byte flags field **dwMode** defines D0 as torch off, D1 as torch on for every frame, and D2 as the torch alternating on and off between frames. D3 through D31 are reserved. At offset 4, the 4-byte number **dwValue** contains the relative infrared torch power.
+:::image-end:::
 
 The following applies:
 
@@ -327,7 +358,7 @@ The IR Torch must emit the [**MF_CAPTURE_METADATA_FRAME_ILLUMINATION**](standard
 
 This metadata's sole purpose is to indicate whether a frame is illuminated or not. This is the same metadata required by the [**KSPROPERTY_CAMERACONTROL_EXTENDED_FACEAUTH_MODE**](ksproperty-cameracontrol-extended-faceauth-mode.md) DDI and  the **MSXU_FACE_AUTHENTICATION_CONTROL** defined in section 2.2.2.6.  
 
-##### 2.2.2.11 Digital Window Control
+#### 2.2.2.11 Digital Window Control
 
 Digital Window specifies the field of view and zoom of the camera while camera is streaming. This control is a potential substitute for Pan, Tilt, and Zoom. This control only applies while the camera is actively streaming.
 
@@ -339,7 +370,9 @@ This is a global control that affects all endpoints on all video streaming inter
 
 This control is mapped to [**KSPROPERTY_CAMERACONTROL_EXTENDED_DIGITALWINDOW**](ksproperty-cameracontrol-extended-digitalwindow.md) by the inbox camera driver.
 
-![digital window control.](images/uvc-1-15-digital-window-control.png)
+:::image type="complex" source="images/uvc-1-15-digital-window-control.png" alt-text="Diagram of a table that defines the Microsoft extension unit digital window control payload, coordinates, and size constraints.":::
+The MSXU_CONTROL_DIGITALWINDOW selector requires GET_INFO, GET_LEN, GET_RES, GET_MIN, GET_MAX, GET_DEF, GET_CUR, and SET_CUR requests, with no optional requests. The payload length is 16 bytes. At offset 0, the 4-byte flags field **dwMode** uses D0 to enable auto face-framing and reserves D1 through D31. At offset 4, the 4-byte Q24 value **OriginX** gives the window origin on the x-axis. It can't be less than **PorchLeft** or greater than **PorchRight** minus **WindowSize**. At offset 8, the 4-byte Q24 value **OriginY** gives the origin on the y-axis. It can't be less than **PorchTop** or greater than **PorchBottom** minus **WindowSize**. At offset 12, the 4-byte Q24 value **WindowSize** gives the relative size of the digital window on both axes as a fraction of the full field of view. It must be between **MinWindowSize** and **MaxWindowSize**, inclusive. **WindowSize** plus **OriginX** can't exceed **PorchRight**, and **WindowSize** plus **OriginY** can't exceed **PorchBottom**.
+:::image-end:::
 
 The following applies:
 
@@ -365,7 +398,7 @@ The following applies:
 
 - Changes to the digital window may not be immediately effective, but the control should respond immediately. Changes to the digital window must be reported in the frame's metadata payload as soon as they go into effect.
 
-##### 2.2.2.12 Digital Window Config Control
+#### 2.2.2.12 Digital Window Config Control
 
 Digital Window Config Caps control specifies the scaling limits of the camera given all available resolutions. Resolutions are independent of media type, so two media types advertising the same display resolution are combined into one capability.
 
@@ -375,7 +408,9 @@ This control must always be available to report the capabilities of the Digital 
 
 This control is mapped to [**KSPROPERTY_CAMERACONTROL_EXTENDED_DIGITALWINDOW_CONFIGCAPS**](ksproperty-cameracontrol-extended-digitalwindow-configcaps.md) by the inbox camera driver.
 
-![digital window config control.](images/uvc-1-15-digital-window-config-control.png)
+:::image type="complex" source="images/uvc-1-15-digital-window-config-control.png" alt-text="Diagram of a table that defines the digital window configuration payload and the fields repeated for each supported resolution.":::
+The MSXU_CONTROL_DIGITALWINDOW_CONFIG selector requires GET_INFO, GET_LEN, GET_RES, GET_MIN, GET_MAX, GET_DEF, and GET_CUR, with no optional requests. The payload length is **Count** times 36 bytes, where **Count** is the number of unique resolutions. Each resolution entry is 36 bytes. The first entry contains these 4-byte fields: **ResolutionX[0]** at offset 0 for output width in pixels; **ResolutionY[0]** at offset 4 for output height in pixels; Q24 **PorchLeft[0]** at offset 8 for the left overscan limit, which is at most 0.0; Q24 **PorchTop[0]** at offset 12 for the upper overscan limit, which is at most 0.0; Q24 **PorchRight[0]** at offset 16 for the right overscan limit, which is at least 1.0; Q24 **PorchBottom[0]** at offset 20 for the lower overscan limit, which is at least 1.0; Q24 **NonUpscalingWindowSize[0]** at offset 24 for the window size that returns the sensor's full fidelity, between **MinWindowSize** and **MaxWindowSize**; Q24 **MinWindowSize[0]** at offset 28 for the smallest supported window, greater than 0.0 and at most 1.0; and Q24 **MaxWindowSize[0]** at offset 32 for the largest supported window, at least 1.0. Subsequent entries repeat every 36 bytes. The final entry starts with **ResolutionX[Count-1]** at offset 36 times (**Count** minus 1) and ends with **MaxWindowSize[Count-1]** at offset 36 times **Count** minus 4.
+:::image-end:::
 
 The following applies:
 
@@ -389,13 +424,15 @@ The following applies:
 
 - SET_CUR requests aren't supported.  
 
-##### 2.2.2.13 Video HDR Control
+#### 2.2.2.13 Video HDR Control
 
 This control allows the host software to specify whether the camera supports Video HDR. Support for this control implies that the camera is capable of performing video HDR as the best effort. If camera doesn't support Video HDR then, it must not implement this control.
 
 This control gets mapped to [**KSPROPERTY_CAMERACONTROL_EXTENDED_VIDEOHDR**](ksproperty-cameracontrol-extended-videohdr.md) by the camera driver.
 
-![video H D R control.](images/uvc-1-15-video-hdr-control.png)
+:::image type="complex" source="images/uvc-1-15-video-hdr-control.png" alt-text="Diagram of a table that defines the Microsoft extension unit video HDR control payload, requests, and operating modes.":::
+The MSXU_CONTROL_VIDEO_HDR selector requires GET_INFO, GET_LEN, GET_RES, GET_MIN, GET_MAX, GET_DEF, GET_CUR, and SET_CUR, with no optional requests. The payload length is 4 bytes. At offset 0, the 4-byte flags field **dwMode** uses D0 and D1 to represent 0 for off, 1 for on, or 2 for auto. D2 through D31 are reserved and set to zero.
+:::image-end:::
 
 The following applies:
 
@@ -413,7 +450,7 @@ The following applies:
 
 - SET_CUR request should set the mode to either  OFF (0), ON (1), or AUTO (2).
 
-##### 2.2.2.14 Framerate Throttle Control
+#### 2.2.2.14 Framerate Throttle Control
 
 This control allows the host software to specify whether the camera supports Framerate throttle.
 
@@ -453,7 +490,7 @@ The following applies:
 
 - SET_CUR request should set the mode to either OFF(0), ON(1). If dwMode is set to ON, then scaleFactorPercentage shall take effect. For both OFF and ON cases, the scaleFactorPercentage must be valid as described in the above table.  
 
-##### 2.2.2.15 Field of View 2 Config Control
+#### 2.2.2.15 Field of View 2 Config Control
 
 Field of View 2 Config control specifies the supported diagonal Field of View degree values as an array of values. All supported values must be in the range of theoretical min and max, 1 degree - 360 degrees.
 
@@ -494,7 +531,7 @@ The following applies:
 
 Field of View values must be in descending order, for example, the widest Field of View is first and the narrowest is last.
 
-##### 2.2.2.16 Field of View 2 Control
+#### 2.2.2.16 Field of View 2 Control
 
 This control specifies the base field of view that the camera is using when streaming. This control can be applied before or during streaming.
 
@@ -540,7 +577,7 @@ The following applies:
 
 If the camera implements MSXU_CONTROL_DIGITALWINDOW, it shall reflect the window change when a new Field of View value is set. And vice versa, the Field of View shall reflect the changes made via Digital Window. See [**KSPROPERTY_CAMERACONTROL_EXTENDED_ FIELDOFVIEW2**](ksproperty-cameracontrol-extended-fieldofview2.md) for details.
 
-#### 2.2.3 Metadata
+### 2.2.3 Metadata
 
 The design for standard-format frame-metadata builds on the UVC custom metadata design from Windows 10. In Windows 10, custom metadata is supported for UVC by using a custom INF for the camera driver (note: the camera driver can be based on the Windows USBVIDEO.SYS, but a custom INF is required for the given hardware for metadata to come through). If `MetadataBufferSizeInKB<PinIndex>` registry entry is present and nonzero, then custom metadata is supported for that pin and the value indicates the buffer size used for the metadata. The `<PinIndex>` field indicates a 0 based index of the video pin index.
 
@@ -550,11 +587,13 @@ In Windows 10, version 1703, a camera driver can signal support for Microsoft st
 
 This registry key will be read by DevProxy and informs the UVC driver that the metadata is in standard format by setting the flag KSSTREAM_METADATA_INFO_FLAG_STANDARDFORMAT in the Flags field for KSSTREAM_METADATA_INFO structure.
 
-##### 2.2.3.1 Microsoft Standard-format Metadata
+#### 2.2.3.1 Microsoft standard-format metadata
 
 The Microsoft standard-format metadata is one or more instances of the following structure:
 
-![standard format metadata.](images/extension-standard-format-metadata.png)
+:::image type="complex" source="images/extension-standard-format-metadata.png" alt-text="Diagram that shows the item header and payload layout of one Microsoft standard-format metadata instance.":::
+The metadata instance begins with a `KSCAMERA_METADATA_ITEMHEADER`. The header contains `MetadataId` followed by `Size`. The metadata payload follows the header.
+:::image-end:::
 
 ```cpp
 typedef struct tagKSCAMERA_METADATA_ITEMHEADER {
@@ -581,7 +620,7 @@ typedef enum {
 
 The Size field is set to sizeof(KSCAMERA_METADATA_ITEMHEADER) + sizeof(Metadata Payload).
 
-##### 2.2.3.2 Firmware-generated standard-format metadata from USB video frame packets
+#### 2.2.3.2 Firmware-generated standard-format metadata from USB video frame packets
 
 During a transfer over UVC for frame based video, the video frame is packetized into a series of packets, each preceded by a UVC Payload Header. Each UVC Payload Header is defined by the USB Video Class Driver Frame Based Payload specification:
 
@@ -589,7 +628,9 @@ During a transfer over UVC for frame based video, the video frame is packetized 
 
 The following is a description of the payload header format for Frame Based formats.
 
-![payload header.](images/uvc-1-15-10.png)
+:::image type="complex" source="images/uvc-1-15-10.png" alt-text="Diagram that shows the byte and bit layout of a USB Video Class frame-based payload header.":::
+The first byte is `HLE`, the header length. The next byte contains eight one-bit fields, from the most significant bit to the least significant bit: end of header (`EOH`), error bit (`ERR`), still image (`STI`), reserved (`RES`), source clock reference (`SCR`), presentation time stamp (`PTS`), end of frame (`EOF`), and frame identifier (`FID`). When `PTS` is present, its four bytes follow in order as `PTS` bits 7 through 0, 15 through 8, 23 through 16, and 31 through 24. When `SCR` is present, its six bytes follow in order as `SCR` bits 7 through 0, 15 through 8, 23 through 16, 31 through 24, 39 through 32, and 47 through 40.
+:::image-end:::
 
 **HLE (Header length) field**
 
@@ -641,19 +682,23 @@ The HLE field in the existing UVC driver is fixed to either 2 bytes (no PTS/SCR 
 
 The standard-format metadata (generated by firmware) for a frame is obtained by concatenating the partial blobs found in the video frame packets representing that frame.
 
-![metadata frame packets.](images/extension-metadata-frame-packets.png)
+:::image type="complex" source="images/extension-metadata-frame-packets.png" alt-text="Diagram that shows standard metadata split across the USB Video Class packets that compose one video frame.":::
+One video frame consists of a sequence of packets. Every packet starts with a UVC payload standard header, can contain an optional standard-metadata partial blob, and then contains video frame data. The first packet's full header consists of its standard header and optional partial blob 1. Intermediate packets contain partial blobs 2 through N minus 1. The final packet contains partial blob N and the last portion of video frame data. Concatenating partial blobs 1 through N produces the firmware-generated standard metadata for the frame.
+:::image-end:::
 
-##### 2.2.3.3 Metadata buffer provided to user-mode component
+#### 2.2.3.3 Metadata buffer provided to user-mode component
 
 The metadata buffer provided to the user mode component would have a metadata item for the UVC timestamps (generated by UVC driver) followed by firmware-generated metadata items and they're laid out as follows:
 
-![metadata buffer.](images/extension-metadata-buffer.png)
+:::image type="complex" source="images/extension-metadata-buffer.png" alt-text="Diagram that shows how driver-generated and firmware-generated metadata are arranged in a frame metadata buffer.":::
+The UVC driver generates the standard metadata at the start of the buffer. It contains a `KSCAMERA_METADATA_ITEMHEADER` whose `MetadataId` is `UsbVideoHeader` and whose size is `0x40`, followed by `KSSTREAM_UVC_METADATATYPE_TIMESTAMP` structures for the start-of-frame and end-of-frame timestamps. The firmware generates the standard metadata that follows. Concatenating and resolving firmware partial blobs 1 through N produces a sequence of metadata items. Each item contains a `KSCAMERA_METADATA_ITEMHEADER` followed by its payload, from item 1 through item K.
+:::image-end:::
 
-##### 2.2.3.4 Metadata format for standard metadata identifiers
+#### 2.2.3.4 Metadata format for standard metadata identifiers
 
 The firmware can choose whether or not to produce metadata corresponding to an identifier. If the firmware chooses to produce metadata corresponding to an identifier, then that identifier's metadata shall be present on all frames emitted by the firmware.
 
-###### 2.2.3.4.1 MetadataId_CaptureStats
+##### 2.2.3.4.1 MetadataId_CaptureStats
 
 The metadata format for this identifier is defined by the following structure:
 
@@ -717,15 +762,15 @@ The **SceneMode** field contains the scene mode applied to the frame captured wh
 
 The **SensorFramerate** field contains the measured sensor readout rate in hertz when the frame is captured, which consists of a numerator value in the upper 32 bit and a denominator value in the lower 32 bit. This shows up as attribute MF_CAPTURE_METADATA_SENSORFRAMERATE on the corresponding MF sample.
 
-###### 2.2.3.4.2 MetadataId_CameraExtrinsics
+##### 2.2.3.4.2 MetadataId_CameraExtrinsics
 
 The metadata format for this identifier involves the standard KSCAMERA_METADATA_ITEMHEADER followed by a byte-array payload. The payload should align to a [MFCameraExtrinsics](/windows/win32/api/mfapi/ns-mfapi-mfcameraextrinsics) structure followed by zero or more [MFCameraExtrinsic_CalibratedTransform](/windows/win32/api/mfapi/ns-mfapi-mfcameraextrinsic_calibratedtransform) structures. The payload must be 8-byte aligned and all unused bytes shall occur at the end of the payload and be set to 0.
 
-###### 2.2.3.4.3 MetadataId_CameraIntrinsics
+##### 2.2.3.4.3 MetadataId_CameraIntrinsics
 
 The metadata format for this identifier involves the standard KSCAMERA_METADATA_ITEMHEADER followed by a byte-array payload. The payload should align to a [MFPinholeCameraIntrinsics](/windows/win32/api/mfapi/ns-mfapi-mfpinholecameraintrinsics) structure. The payload must be 8-byte aligned and all unused bytes shall occur at the end of the payload and be set to 0.
 
-###### 2.2.3.4.4 MetadataId_FrameIllumination
+##### 2.2.3.4.4 MetadataId_FrameIllumination
 
 The metadata format for this identifier is defined by the following structure:
 
@@ -758,7 +803,7 @@ KSCAMERA_METADATA_FRAMEILLUMINATION.Flags = KSCAMERA_METADATA_FRAMEILLUMINATION_
 KSCAMERA_METADATA_FRAMEILLUMINATION.Reserved = 0;
 ```
 
-###### 2.2.3.4.5 MetadataId_USBVideoHeader
+##### 2.2.3.4.5 MetadataId_USBVideoHeader
 
 The metadata format for this identifier is defined by a common KSCAMERA_METADATA_ITEMHEADER followed by a KSSTREAM_UVC_METADATA structure:
 
