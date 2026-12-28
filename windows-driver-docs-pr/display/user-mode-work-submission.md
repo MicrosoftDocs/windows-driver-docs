@@ -6,6 +6,7 @@ keywords:
 - WDDM, hardware scheduling
 ms.date: 04/08/2024
 ms.topic: concept-article
+ai-usage: ai-assisted
 ---
 
 # User-mode work submission
@@ -305,6 +306,6 @@ Now, consider the following scenario:
 
    // *Dxgkrnl* updates hDoorbell2 status to connected i.e:
    // StatusCpuVirtualAddressDoorbell2 => D3DDDI_DOORBELL_STATUS_CONNECTED
-   ``
+   ```
 
 This mechanism isn't required if a GPU uses global doorbells. Instead, in this example, both ```hDoorbell1``` and ```hDoorbell2``` would be assigned the same ```0xfeedfeee``` physical doorbell.
