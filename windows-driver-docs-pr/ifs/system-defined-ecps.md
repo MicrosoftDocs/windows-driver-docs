@@ -3,11 +3,12 @@ title: System-defined ECPs
 description: Lists and describes system-defined extra create parameters (ECPs) that attach extra information to the IRP_MJ_CREATE operation on a file.
 ms.date: 02/12/2024
 ms.topic: reference
+ai-usage: ai-assisted
 ---
 
 # System-defined ECPs
 
-[!NOTE]
+> [!NOTE]
 > Some information relates to a prerelease product which may be substantially modified before it's commercially released. Microsoft makes no warranties, express or implied, with respect to the information provided here.
 
 This page lists and describes system-defined extra create parameters (ECPs). The operating system defines these ECPs in the *Ntifs.h* header file.

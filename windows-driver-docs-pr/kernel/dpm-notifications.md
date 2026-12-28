@@ -4,6 +4,7 @@ description: Each device power management (DPM) notification that the PEP's Acce
 keywords: [AcceptDeviceNotification]
 ms.date: 01/17/2018
 ms.topic: concept-article
+ai-usage: ai-assisted
 ---
 
 # Device power management (DPM) notifications
@@ -226,7 +227,7 @@ The Windows power management framework (PoFx) sends this notification to the PEP
 
 Power control requests and their semantics are defined between the PEP writer and the device class owner. Typically such an interface is for device class specific communication that is not captured in the generalized power management framework. For example, the UART controller may communicate baud rate information to the PEP to modify some platform clock rails / dividers and such communication would likely leverage a power control request.
 
->![NOTE]
+> [!NOTE]
 >The PEP can only request to send a control code to the device after it receives either a PEP_DPM_DEVICE_STARTED notification or PEP_DPM_POWER_CONTROL_REQUEST notification.
 
 For a PEP_DPM_POWER_CONTROL_REQUEST notification, the AcceptDeviceNotification routine is called at IRQL <= DISPATCH_LEVEL.
@@ -245,7 +246,7 @@ Informs the PEP that a driver has completed a power control request that was pre
 
 The Windows power management framework (PoFx) sends this notification to the PEP when a driver completes a power control request issued previously by the PEP.
 
->![NOTE]
+> [!NOTE]
 >The PEP can ignore this notification if it does not issue any power control requests.
 
 For a PEP_DPM_POWER_CONTROL_COMPLETE notification, the AcceptDeviceNotification routine is called at IRQL <= DISPATCH_LEVEL.

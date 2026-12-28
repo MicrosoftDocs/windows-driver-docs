@@ -3,6 +3,7 @@ title: How to Send a USB Control Transfer (UWP App)
 description: An app that communicates with a USB device usually sends several control transfers requests.
 ms.date: 01/16/2024
 ms.topic: how-to
+ai-usage: ai-assisted
 ---
 
 # How to send a USB control transfer (UWP app)
@@ -67,7 +68,7 @@ For the control transfer, you must populate a *setup packet* that contains all i
     | **wIndex** | **[UsbSetupPacket.Index](/uwp/api/Windows.Devices.Usb.UsbSetupPacket#Windows_Devices_Usb_UsbSetupPacket_Index)** | Depends on the type of request. |
     | **wLength** | **[UsbSetupPacket.Length](/uwp/api/Windows.Devices.Usb.UsbSetupPacket#Windows_Devices_Usb_UsbSetupPacket_Length)**  | Length of the data packet sent or received in this request. |
 
-> ![NOTE]
+> [!NOTE]
 > For certain control transfers, you might need to provide **bmRequestType** as a raw byte. In that case, you can set the byte in the **[UsbControlRequestType.AsByte](/uwp/api/Windows.Devices.Usb.UsbControlRequestType#Windows_Devices_Usb_UsbControlRequestType_AsByte)** property.
 
 ## Step 2: Start an asynchronous operation to send the control transfer
