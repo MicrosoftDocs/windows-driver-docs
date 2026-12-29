@@ -30,7 +30,8 @@ The KS filter returns one of the following values, which specifies the communica
 
 | Value | Description |
 |--|--|
-| KSPIN_COMMUNICATION_NONE | The pin factory instantiates IRP sink pins. Such pins can only be connected to IRP source pins. |
+| KSPIN_COMMUNICATION_NONE | The pin factory does not create any pin instances. |
+| KSPIN_COMMUNICATION_SINK | The pin factory instantiates IRP sink pins. Such pins can only be connected to IRP source pins. |
 | KSPIN_COMMUNICATION_SOURCE | The pin factory instantiates IRP source pins. Such pins can only be connected to IRP sink pins. |
 | KSPIN_COMMUNICATION_BOTH | The pin factory instantiates pins that are both IRP sinks and IRP sources. |
 | KSPIN_COMMUNICATION_BRIDGE | This pin cannot connect to other pins, but instances can be created on it to receive non-KS I/O requests. |
